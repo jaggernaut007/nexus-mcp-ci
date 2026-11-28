@@ -149,6 +149,35 @@ def test_build_command_gives_both_conditions_the_same_edit_tools_and_no_bypass(t
     assert "--mcp-config" not in base and "--mcp-config" in nexus
 
 
+def test_build_command_stop_hook_goes_to_nexus_only_and_before_the_prompt(tmp_path):
+    task = _task("py-add-required-parameter")
+    nexus = run.build_command(task, "nexus", "sonnet", tmp_path, stop_hook=True)["argv"]
+    base = run.build_command(task, "baseline", "sonnet", tmp_path, stop_hook=True)["argv"]
+    plain = run.build_command(task, "nexus", "sonnet", tmp_path)["argv"]
+    assert "--settings" not in base and "--settings" not in plain
+    at = nexus.index("--settings")
+    assert at < nexus.index("--")
+    hook = json.loads(nexus[at + 1])["hooks"]["Stop"][0]["hooks"][0]
+    assert hook["type"] == "command" and hook["timeout"] == 60
+    assert hook["command"].endswith("nexus-mcp-ci check --hook 2>/dev/null || true")
+    assert nexus[-2] == "--" and nexus[-1] == plain[-1]
+
+
+def test_hook_marker_starts_the_block_text_of_the_stop_hook():
+    from nexus_mcp.evaluate import check
+
+    finding = check.Finding(
+        severity="high", kind="untouched_caller", symbol="pkg/core.py::function::old_total",
+        name="old_total", caller="pkg/report.py::function::show", file="pkg/report.py", line=3,
+        reason="calls a removed function",
+    )
+    report_ = check.CheckReport(
+        base="HEAD", files=[], changed_symbols=[], findings=[finding], affected_tests=[],
+        file_level_changes=[], stats={},
+    )
+    assert check.hook_reason(report_).startswith(run.HOOK_MARKER)
+
+
 def test_task_prompt_never_leaks_the_sites_or_the_acceptance_tests():
     for task in TASKS:
         prompt = run.task_prompt(task)

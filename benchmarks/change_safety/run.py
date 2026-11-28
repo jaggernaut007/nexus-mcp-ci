@@ -12,6 +12,7 @@ file; a finished run is skipped when the same command runs again.
 """
 
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -63,16 +64,42 @@ def task_prompt(task: Dict[str, Any]) -> str:
     )
 
 
+# The first words of the hook's block text (`check.hook_reason`): a count of them in the
+# stream says how often the hook spoke to the agent.
+HOOK_MARKER = "nexus-mcp-ci check: your change leaves"
+
+
+def stop_hook_settings(nexus_bin: Path) -> str:
+    """The `--settings` JSON that gives a run the plugin's `Stop` hook (ADR-027, ADR-032).
+
+    The same command as `plugin/hooks/hooks.json`, with the `nexus-mcp-ci` of this checkout in
+    place of the pinned `uvx` release, so the measured hook is the code under test.
+    """
+    command = f"{shlex.quote(str(nexus_bin))} check --hook 2>/dev/null || true"
+    hook = {"type": "command", "command": command, "timeout": 60}
+    return json.dumps({"hooks": {"Stop": [{"hooks": [hook]}]}})
+
+
 def build_command(
     task: Dict[str, Any], condition: str, model: str, config_dir: Path,
     effort: Optional[str] = None, budget: float = DEFAULT_BUDGET_USD,
+    stop_hook: bool = False,
 ) -> Dict[str, Any]:
-    """The (argv, env, isolation_mode) of one run. Pure: nothing is started."""
-    return cond.build_run(
+    """The (argv, env, isolation_mode) of one run. Pure: nothing is started.
+
+    `stop_hook` adds the plugin's `Stop` hook to a `nexus` run; a `baseline` run never has it.
+    """
+    built = cond.build_run(
         condition, task_prompt(task), model, budget, config_dir,
         builtin_tools=CHANGE_TOOLS, effort=effort,
         allowed_tools=allowed_tools(task), disallowed_tools=CHANGE_DISALLOWED,
     )
+    if stop_hook and cond.split_condition(condition)[0] == "nexus":
+        argv = built["argv"]
+        at = argv.index("--")  # the prompt follows `--`
+        nexus_bin = Path(sys.executable).with_name("nexus-mcp-ci")
+        built["argv"] = argv[:at] + ["--settings", stop_hook_settings(nexus_bin)] + argv[at:]
+    return built
 
 
 def agent_env(task: Dict[str, Any], env: Dict[str, str], project: Path) -> Dict[str, str]:
@@ -138,7 +165,7 @@ def cached_index(task: Dict[str, Any], work: Path) -> None:
 def run_once(
     task: Dict[str, Any], condition: str, rep: int, model: str, config_dir: Path,
     effort: Optional[str], budget: float, timeout_s: int, version: str,
-    raw_dir: Optional[Path] = None,
+    raw_dir: Optional[Path] = None, stop_hook: bool = False,
 ) -> Dict[str, Any]:
     """One agent run on a fresh copy of the project, scored. Raises on a usage limit.
 
@@ -159,7 +186,7 @@ def run_once(
                 cached_index(task, work)
             else:
                 index_copy(work)
-        built = build_command(task, condition, model, config_dir, effort, budget)
+        built = build_command(task, condition, model, config_dir, effort, budget, stop_hook)
         built["env"] = agent_env(task, built["env"], work)
         started = time.time()
         proc = subprocess.Popen(
@@ -205,6 +232,8 @@ def run_once(
         "kind": task["kind"], "language": task["language"], "condition": condition,
         "rep": rep, "model": model, "effort": effort, "claude_version": version,
         "isolation_mode": built["isolation_mode"], "timed_out": timed_out,
+        "stop_hook": stop_hook and base == "nexus",
+        "stop_hook_spoke": stdout.count(HOOK_MARKER),
         "wall_seconds": round(wall_s, 2), "tool_call_counts": trace.tool_call_counts,
         "total_tokens": trace.total_tokens, "fresh_tokens": trace.fresh_tokens,
         "total_cost_usd": trace.total_cost_usd, "num_turns": trace.num_turns,
@@ -232,6 +261,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--go", action="store_true", help="Spend money: really run the plan")
     p.add_argument("--save-raw", action="store_true",
                    help="Keep the raw stream-json of each run under results/raw/<out stem>/")
+    p.add_argument("--stop-hook", action="store_true",
+                   help="Give the nexus condition the plugin's Stop hook (ADR-032 step 1)")
     p.add_argument("--max-total-usd", type=float, default=None,
                    help="Stop before a run when the recorded cost of this command reaches this")
     args = p.parse_args(argv)
@@ -276,7 +307,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             record = run_once(
                 task, name, rep, args.model, config_dir, args.effort, args.budget,
-                args.timeout, version, raw_dir=raw_dir,
+                args.timeout, version, raw_dir=raw_dir, stop_hook=args.stop_hook,
             )
         except runner.UsageLimitReached:
             print("Usage limit reached. Run the same command later.", file=sys.stderr)

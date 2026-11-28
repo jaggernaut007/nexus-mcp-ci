@@ -1,0 +1,57 @@
+# ADR-032: Deliver Change Context Without a Tool Call
+
+## Status: Proposed
+## Date: 2026-11-28
+
+## Context
+
+On the 12 hard Django tasks (docs/EVALS.md, 2026-11-28) the agent called Nexus-MCP in 7 of 36
+runs. Two fixes that change a tool result or the skill (`method_family` in `find_symbol`,
+"check the examples first") cannot help a run that makes no call: a replay of the 7 calls
+against the new `find_symbol` found 1 call that `method_family` would change, on a task that
+was already 3 / 3 safe. So the next lever is the delivery of context, not its content.
+
+ADR-027 added a `Stop` hook (`nexus-mcp-ci check --hook`) and chose "no hook on
+`PreToolUse`", because the call graph answer is "one `graph` call away". The benchmark shows
+that the agent does not make that call. The change-safety runner also loads no hooks, so the
+`Stop` hook was never measured (ADR-027, Consequences).
+
+Claude Code lets a `PreToolUse` hook return `hookSpecificOutput.additionalContext` with no
+permission decision: the text goes to the model with the call, and the call runs as before.
+
+## Decision (proposed, in two steps, each measured alone)
+
+1. **Measure the `Stop` hook that exists.** The change-safety runner gives the Nexus-MCP
+   condition the plugin hook through `--settings`, with the pinned `nexus-mcp-ci` in place of
+   `uvx`. No product code changes.
+2. **An edit-context hook on `PreToolUse`** (`Edit`, `MultiEdit`), only on the first edit of
+   each source file in a session. `nexus-mcp-ci context --hook` reads the hook JSON, finds the
+   functions and classes that hold the text to replace, and returns at most about 800
+   characters:
+   - the callers in other files, by file (at most 8 files);
+   - the overrides in subclasses and the `method_family` of a method;
+   - the test files that name the symbol (at most 3).
+
+   It is silent when `NEXUS_HOOK=off`, there is no index, the file is a test file or a new
+   file, nothing is found, or the file was edited before in the session (a digest per
+   `session_id` next to the index). It always exits 0. A cold load of the Django graph takes
+   0.7 s.
+
+Keep rule for each step: on the 12 hard tasks and the 18 tasks of 2026-11-27, 3 reps, the cost
+per safe change falls and the safe count does not fall.
+
+## Alternatives considered
+
+- **A `PostToolUse` hook.** The agent has already made the edit; a context note before the
+  edit can change it.
+- **Context on every edit.** On the hard set a run makes 4 to 15 edits; most go to a file
+  already edited. One note for each file keeps the cost to the files that the change touches.
+- **A stronger instruction to call `graph`.** Tried on 2026-11-27 ("call `graph` before you
+  edit"): more calls, the same safe count.
+
+## Consequences
+
+- The note costs tokens in each run that edits a file with callers, up to about 200 tokens a
+  file. The benchmark counts them in the cost.
+- Claude Code only, like the `Stop` hook.
+- `method_family` (built 2026-11-28, not measured, not shipped) is a part of the note.

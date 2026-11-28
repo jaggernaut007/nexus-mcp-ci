@@ -32,7 +32,7 @@ Start with the group that matches what you want to do.
 - [research/OSS-ADOPTION.md](research/OSS-ADOPTION.md): what makes developers adopt a tool, and the growth checklist
 - [research/coding-agent-demand-2026-11.md](research/coding-agent-demand-2026-11.md): what developers and enterprise managers search for in coding-agent optimisation
 - [GITHUB-ACTION.md](GITHUB-ACTION.md): run Nexus-MCP in a GitHub workflow
-- [adr/](adr/): architecture decision records (ADR-001 to ADR-031)
+- [adr/](adr/): architecture decision records (ADR-001 to ADR-032)
 
 ## Contribute
 
