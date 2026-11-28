@@ -1,4 +1,4 @@
-name: "Nexus-MCP"
+name: "Nexus-MCP-CI"
 description: "Measure Nexus-MCP against Grep and Read on your own repo, or run any nexus-mcp-ci command, in CI. Free and offline by default."
 author: "Shreyas Jagannath"
 branding:
