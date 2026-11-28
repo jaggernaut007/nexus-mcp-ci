@@ -1,0 +1,272 @@
+tasks:
+- id: flask-28d5a4d7
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 66af0e55ef6631d05c691707da19d0f1c46921ea
+  commit: 28d5a4d71824ff5823ae310e3fd014b48b33d583
+  subject: add encoding parameter to open_resource
+  prompt: Opening a resource file of an app or a blueprint in text mode always uses the default encoding
+    of the platform. Add an `encoding` parameter to the resource-opening methods of the app, of its instance
+    folder, and of blueprints. It is used only in text mode and defaults to "utf-8". Binary mode must
+    not change.
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_helpers.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: &id001
+    PYTHONPATH: '{project}/src'
+  acceptance:
+  - tests/test_helpers.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/blueprints.py
+    must_see:
+    - examples/tutorial/flaskr/db.py
+    - src/flask/sansio/app.py
+    - tests/test_helpers.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 2
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/app.py
+  prompt_reviewed: true
+- id: flask-c7a53888
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 62c56e08c43f5eb174d15dd050591cfba9aed548
+  commit: c7a53888a1a514619b0611fd8b7928592f4ed612
+  subject: add config and docs for limits
+  prompt: The maximum request body size can only be set for the whole app through the MAX_CONTENT_LENGTH
+    config. Let a view set it for one request on the request object, with the config as the default. Also
+    add two configs, MAX_FORM_MEMORY_SIZE and MAX_FORM_PARTS, that limit form parsing in the same way
+    (per request, with the config as the default).
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_basic.py tests/test_request.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_basic.py
+  - tests/test_request.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/wrappers.py
+    must_see:
+    - tests/test_basic.py
+    - tests/test_request.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/wrappers.py
+  prompt_reviewed: true
+- id: flask-9efc1ebe
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 6f2014d353d514e404c1f40e8f0a24e2bf62b941
+  commit: 9efc1ebeeb431769897798cdf8de2c67dcbbc9c0
+  subject: add SESSION_COOKIE_PARTITIONED config
+  prompt: Add support for the `Partitioned` cookie attribute (CHIPS) on the session cookie. A new config,
+    SESSION_COOKIE_PARTITIONED, defaults to False. When it is True, the session cookie is set with the
+    Partitioned attribute.
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_basic.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_basic.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/sessions.py
+    must_see:
+    - tests/test_basic.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/sessions.py
+  prompt_reviewed: true
+- id: flask-e13373f8
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 7522c4bcdb10449dc919e0ffbdebb92fe66822b5
+  commit: e13373f838ab34027c5a80e16a6cb8262d41eab7
+  subject: enable secret key rotation
+  prompt: 'Support the rotation of the secret key. Add a SECRET_KEY_FALLBACKS config: a list of old secret
+    keys. A session signed with one of these keys must still load. New sessions are always signed with
+    SECRET_KEY. The default is no fallback keys.'
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_basic.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_basic.py
+  - tests/type_check/typing_app_decorators.py
+  - tests/type_check/typing_error_handler.py
+  - tests/type_check/typing_route.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/sessions.py
+    must_see:
+    - tests/test_basic.py
+    - tests/type_check/typing_app_decorators.py
+    - tests/type_check/typing_error_handler.py
+    - tests/type_check/typing_route.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/sessions.py
+  prompt_reviewed: true
+- id: flask-daf1510a
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 85c5d93cbd049c4bd0679c36fd1ddcae8c37b642
+  commit: daf1510a4bda652ac2cfca03ec5567b03ddf8bf1
+  subject: use template_filter without parens
+  prompt: The decorators that register a template filter, a template test and a template global must be
+    usable without parentheses, on the app and on a blueprint. `@app.template_filter` must work as `@app.template_filter()`
+    does now, with the name of the function as the name. The forms with parentheses and a name must still
+    work.
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_blueprints.py tests/test_templating.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_blueprints.py
+  - tests/test_templating.py
+  context:
+    must_edit:
+    - src/flask/sansio/app.py
+    - src/flask/sansio/blueprints.py
+    must_see:
+    - src/flask/app.py
+    - src/flask/config.py
+    - tests/test_blueprints.py
+    - tests/test_templating.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 6
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/sansio/app.py
+  prompt_reviewed: true
+- id: flask-c17f3793
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 27be9338405382445a7cb01151e084559b98d602
+  commit: c17f379390731543eea33a570a47bd4ef76a54fa
+  subject: request context tracks session access
+  prompt: 'Security fix: the session is marked as accessed only when a value is read. Operations that
+    only look at the keys, such as `in` and `len`, do not mark it. So a response that depends on the session
+    can be cached without a `Vary: Cookie` header. Mark the session as accessed for every operation on
+    it, including key-only ones.'
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_basic.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_basic.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/ctx.py
+    - src/flask/sessions.py
+    - src/flask/templating.py
+    must_see:
+    - src/flask/cli.py
+    - src/flask/helpers.py
+    - src/flask/json/__init__.py
+    - src/flask/json/provider.py
+    - src/flask/sansio/blueprints.py
+    - src/flask/sansio/scaffold.py
+    - tests/test_appctx.py
+    - tests/test_basic.py
+    - tests/test_blueprints.py
+    - tests/test_json.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/sessions.py
+  prompt_reviewed: true
+- id: flask-fbb6f0bc
+  language: python
+  kind: mined
+  repo: flask
+  base_commit: 7b0088693ece1bd3a9238a6fdf56ed8df7a4d43b
+  commit: fbb6f0bc4c60a0bada0e03c3480d0ccf30a3c1df
+  subject: all teardown callbacks are called despite errors
+  prompt: When a teardown callback (of the request or of the app context) raises an error, the callbacks
+    after it are not called. Make sure every teardown callback is called, even when an earlier one raises
+    an error. The errors must not be lost silently.
+  test_command: python -m pytest -q -p no:cacheprovider tests/test_appctx.py tests/test_basic.py tests/test_blueprints.py
+    tests/test_helpers.py tests/test_testing.py
+  test_python: benchmarks/repos-full/.venv-flask/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/test_appctx.py
+  - tests/test_basic.py
+  - tests/test_blueprints.py
+  - tests/test_helpers.py
+  - tests/test_testing.py
+  context:
+    must_edit:
+    - src/flask/app.py
+    - src/flask/ctx.py
+    - src/flask/helpers.py
+    must_see:
+    - tests/test_appctx.py
+    - tests/test_basic.py
+    - tests/test_blueprints.py
+    - tests/test_helpers.py
+    - tests/test_testing.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 257
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: src/flask/helpers.py
+  prompt_reviewed: true

@@ -1,0 +1,20 @@
+{
+  "javascript": {
+    "files": 160,
+    "symbols": 43,
+    "functions": 91,
+    "classes": 1,
+    "calls": 21,
+    "calls_per_fn": 0.23,
+    "fn_with_calls": 0.176
+  },
+  "typescript": {
+    "files": 269,
+    "symbols": 1918,
+    "functions": 1437,
+    "classes": 48,
+    "calls": 2548,
+    "calls_per_fn": 1.77,
+    "fn_with_calls": 0.585
+  }
+}

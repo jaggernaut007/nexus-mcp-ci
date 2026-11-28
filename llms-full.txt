@@ -1,0 +1,1736 @@
+# Nexus-MCP
+
+> Your coding agent reads less code to find the right file. Local-first MCP server combining hybrid search (vector + BM25), a static code graph with call edges, and an opt-in project memory in a single process. Designed for AI coding agents via the Model Context Protocol. About 90MB RAM idle and 270MB with the embedding model loaded, no API keys, no cloud dependencies. Open source under the MIT license.
+
+This file contains the complete project documentation for Nexus-MCP, concatenated for LLM consumption.
+
+---
+
+# Section 1: README
+
+# Nexus-MCP
+
+[![PyPI version](https://img.shields.io/pypi/v/nexus-mcp-ci)](https://pypi.org/project/nexus-mcp-ci/)
+[![PyPI downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fjaggernaut007.github.io%2Fnexus-mcp%2Fdownloads-badge.json)](https://pepy.tech/projects/nexus-mcp-ci)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
+[![CI](https://github.com/jaggernaut007/nexus-mcp-ci/actions/workflows/publish.yml/badge.svg)](https://github.com/jaggernaut007/nexus-mcp-ci/actions/workflows/publish.yml)
+[![Glama MCP server](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP/badges/score.svg)](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP)
+
+**Your coding agent finds the right file with 95% fewer tokens.** Nexus-MCP is a local MCP
+server that gives Claude Code, Codex, Cursor and any MCP client hybrid code search and a code
+graph. The agent asks one question and gets the code back, instead of a tour of grep and file
+reads. No API keys, no cloud, MIT.
+
+<!-- mcp-name: io.github.jaggernaut007/nexus-mcp -->
+
+```bash
+uvx --python 3.12 nexus-mcp-ci setup
+```
+
+`setup` finds the MCP clients on your machine, shows each change and asks before it writes.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Or tell your agent:
+*"Install Nexus-MCP from https://github.com/jaggernaut007/nexus-mcp-ci"*.
+
+> ⭐ **If Nexus-MCP saves you tokens, [star the repo](https://github.com/jaggernaut007/nexus-mcp-ci).** It helps other developers find it.
+
+---
+
+## Results
+
+Measured on 12 open-source repos in 10 languages, against an agent that has only its built-in
+Grep and Read. Nothing here is an estimate: each number links to a pinned repo and a raw run.
+
+<!-- Generated from benchmarks/published/results.json by scripts/publish_results.py. Do not edit. -->
+<!-- results:start -->
+**On 10 open-source repos in 10 languages, Nexus-MCP reached the right file with 95% fewer tokens (median) and searched 9× faster than Grep and Read. In live Claude Code runs on 11 repos, cost per task was lower on 8 of 11, with 64 of 66 tasks correct against 61 of 66.**
+
+**Find the right file** (`nexus-mcp-ci eval`: offline, no LLM). Grep and Read → Nexus-MCP:
+
+| Language | Repo | Right file first | Tokens to the right file | Search time |
+|---|---|---:|---:|---:|
+| Python | [pallets/flask](https://github.com/pallets/flask) (83 files) | 20% → **93%** | 26,720 → **1,388** | 108 → **23 ms** |
+| TypeScript | [vitejs/vite](https://github.com/vitejs/vite) (429 files) | 43% → **83%** | 16,520 → **1,286** | 159 → **25 ms** |
+| JavaScript | [webpack/webpack](https://github.com/webpack/webpack) (822 files) | 37% → **67%** | 25,634 → **1,251** | 564 → **34 ms** |
+| Java | [apache/commons-lang](https://github.com/apache/commons-lang) (264 files) | 23% → **87%** | 48,176 → **1,241** | 201 → **31 ms** |
+| C# | [JamesNK/Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) (242 files) | 23% → **73%** | 14,004 → **1,547** | 154 → **25 ms** |
+| PHP | [laravel/framework](https://github.com/laravel/framework) (1,751 files) | 50% → **83%** | 13,479 → **1,086** | 712 → **39 ms** |
+| C++ | [chromium/chromium](https://chromium.googlesource.com/chromium/src) (3,641 files) | 43% → **80%** | 19,768 → **1,243** | 1,851 → **88 ms** |
+| Go | [prometheus/prometheus](https://github.com/prometheus/prometheus) (201 files) | 40% → **83%** | 41,034 → **1,195** | 600 → **24 ms** |
+| C | [redis/redis](https://github.com/redis/redis) (229 files) | 40% → **87%** | 37,139 → **988** | 331 → **34 ms** |
+| Rust | [tokio-rs/tokio](https://github.com/tokio-rs/tokio) (381 files) | 33% → **93%** | 21,138 → **830** | 215 → **27 ms** |
+
+**Live agent runs** (Claude Code with Claude Sonnet, medium effort, headless, 6 tasks per repo, 3 runs each, median per task). Grep and Read → Nexus-MCP:
+
+| Language | Repo | Tokens per task | Cost per task | Turns | Correct |
+|---|---|---:|---:|---:|---:|
+| Python | [home-assistant/core](https://github.com/home-assistant/core) | 65,990 → **42,458 (-36%)** | $0.050 → **$0.037 (-27%)** | 7 → 3 | 6 → 6 of 6 |
+| Python | [django/django](https://github.com/django/django) | 45,102 → **41,916 (-7%)** | $0.048 → **$0.035 (-26%)** | 5.5 → 2.5 | 5 → 6 of 6 |
+| TypeScript | [vitejs/vite](https://github.com/vitejs/vite) | 69,790 → **52,411 (-25%)** | $0.059 → **$0.046 (-22%)** | 5.5 → 4 | 6 → 6 of 6 |
+| JavaScript | [webpack/webpack](https://github.com/webpack/webpack) | 100,320 → **74,638 (-26%)** | $0.077 → **$0.068 (-11%)** | 6 → 4.5 | 6 → 6 of 6 |
+| Java | [apache/commons-lang](https://github.com/apache/commons-lang) | 50,448 → **32,862 (-35%)** | $0.044 → **$0.022 (-49%)** | 4.5 → 2 | 6 → 6 of 6 |
+| C# | [JamesNK/Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) | 41,929 → 42,139 (+1%) | $0.030 → $0.030 (+1%) | 3 → 2.5 | 6 → 6 of 6 |
+| PHP | [laravel/framework](https://github.com/laravel/framework) | 52,919 → 51,994 (-2%) | $0.051 → **$0.039 (-24%)** | 5 → 3 | 5 → 5 of 6 |
+| C++ | [chromium/chromium](https://chromium.googlesource.com/chromium/src) | 70,495 → **60,622 (-14%)** | $0.065 → **$0.055 (-16%)** | 6.5 → 4.5 | 6 → 6 of 6 |
+| Go | [prometheus/prometheus](https://github.com/prometheus/prometheus) | 52,014 → **45,214 (-13%)** | $0.047 → **$0.037 (-22%)** | 4.5 → 2.5 | 5 → 6 of 6 |
+| C | [redis/redis](https://github.com/redis/redis) | 41,752 → 50,578 (+21%) | $0.031 → $0.030 (-3%) | 3.5 → 3 | 6 → 6 of 6 |
+| Rust | [tokio-rs/tokio](https://github.com/tokio-rs/tokio) | 41,188 → 61,816 (+50%) | $0.029 → $0.041 (+42%) | 3.5 → 4.5 | 4 → 5 of 6 |
+
+Not there yet: C (redis/redis, +21% tokens, build 2.2.2+e5a9d9a) and Rust (tokio-rs/tokio, +50% tokens, build 2.2.2+0430f01). These runs are older; a rerun on the current build is pending. Each row is the latest run of that repo; the build of each row is on the benchmarks page. The same code can vary by about 20% in cost with 3 runs per task (measured 2026-10-28).
+
+All numbers, the method and the raw runs: [benchmarks page](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.html) · [JSON](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.json) · [CSV](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.csv) · [runs](https://github.com/jaggernaut007/nexus-mcp-ci/tree/main/benchmarks/runs).
+<!-- results:end -->
+
+What the numbers mean:
+
+- **Right file first:** the share of questions where the first result is the file that defines
+  the answer. The right file comes from the parser, never from the Nexus-MCP ranking.
+- **Tokens to the right file:** what the agent reads before it reaches that file.
+- **Search time:** the time of one lookup on a laptop, after the index is built.
+- **Tokens and cost per task:** a real Claude Code session on a real question, both conditions
+  with the same model, prompt and tools. Fewer turns is where most of the saving comes from:
+  each turn reads the whole conversation again.
+
+---
+
+## Measure it on your own code first
+
+The check is free, runs offline, calls no LLM and takes a few minutes:
+
+```bash
+uvx --python 3.12 nexus-mcp-ci eval                                   # the current folder
+uvx --python 3.12 nexus-mcp-ci eval https://github.com/pallets/flask  # a public repo
+uvx --python 3.12 nexus-mcp-ci eval --example                         # the Nexus-MCP source
+```
+
+It asks about 30 questions made from your code and gives a verdict: "Strong fit", "Likely fit"
+or "Weak fit". On a tiny project Grep and Read win, and the report says so. For the real agent
+cost, `nexus-mcp-ci eval --agent claude` runs a paid A/B with your own Claude Code login. It
+shows the cost and asks first. Guide: [docs/EVALUATE.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/EVALUATE.md).
+
+---
+
+## Install
+
+| Client | How |
+|---|---|
+| Any client on your machine | `uvx --python 3.12 nexus-mcp-ci setup` (add `--dry-run` to see the changes, `--uninstall` to remove them) |
+| Claude Code plugin | `/plugin marketplace add jaggernaut007/nexus-mcp-ci`, then `/plugin install nexus-mcp@nexus-mcp` |
+| VS Code | [Install in VS Code](https://vscode.dev/redirect/mcp/install?name=nexus-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--python%22%2C%223.12%22%2C%22nexus-mcp-ci%22%5D%7D) |
+| Cursor | the "Add to Cursor" link on the [website](https://jaggernaut007.github.io/nexus-mcp-ci/#install) |
+| Claude Desktop | open `nexus-mcp.mcpb` from the [latest release](https://github.com/jaggernaut007/nexus-mcp-ci/releases/latest) |
+| Gemini CLI | `gemini extensions install https://github.com/jaggernaut007/nexus-mcp-ci` |
+| Docker | `docker run -i --rm -v "$PWD:/workspace" -v nexus-data:/data ghcr.io/jaggernaut007/nexus-mcp` |
+| By hand | `pip install nexus-mcp-ci`, then `claude mcp add nexus-mcp -- nexus-mcp-ci` |
+
+Use `setup` or the plugin for Claude Code, not both. Then start a new session and ask a
+question about your code, such as *"where do we retry failed payments?"*. The agent indexes the
+project once, in the background, and a file watcher keeps the index current. Every channel:
+[docs/DISTRIBUTION.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/DISTRIBUTION.md). Python 3.10 to 3.12; the `uvx` launch pins 3.12.
+
+---
+
+## What your agent gets
+
+The server shows five tools by default. Each one replaces several grep and read calls.
+
+| Tool | Use it for |
+|---|---|
+| `search(query)` | "Where is…", "how does… work". Hybrid search: meaning (local embeddings) plus keywords (BM25). The top results carry their whole code. |
+| `find_symbol(symbol_name)` | Names you know. The code of several functions or classes in one call, with their callers and callees. A long class comes back as an outline. |
+| `graph(symbol_name)` | "Who calls X", "what breaks if I change X". Callers, callees and the transitive blast radius before a refactor. |
+| `map(detail)` | "Where do I start". Layers, entry points, hub symbols and languages of the repo. |
+| `index(path)` | The first call in a project. Incremental after that, and multi-folder for monorepos. |
+| `memory(action)` | Opt-in. Decisions and notes that last across sessions. On by default when memories exist. |
+| `analyze(path)` | Opt-in. Complexity, code smells and dependency metrics for a path. |
+| `status()` | Opt-in. Index health and a staleness flag. |
+
+Set `NEXUS_EXTRA_TOOLS=all` to show the three opt-in tools. The server sends its own routing
+instructions when it connects, so the agent knows which tool answers which question. Full
+reference: [docs/USAGE_GUIDE.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/USAGE_GUIDE.md).
+
+Keep your agent's own grep. Use it for an exact name or string you can type; use Nexus-MCP
+when the answer needs meaning or structure.
+
+---
+
+## Languages
+
+| Support | Languages |
+|---|---|
+| Search, symbols, call graph | Python, TypeScript, JavaScript, Go, Java, Rust, C, C++, C#, PHP |
+| Search and symbols | Bash, Kotlin |
+| Search (text and embeddings) | 25+ languages through tree-sitter |
+
+The results above cover the ten graph languages. Python has the best call-graph coverage.
+
+---
+
+## Privacy
+
+Your code stays on your machine. The server makes no network calls and has no telemetry.
+
+- **In, once:** the package from PyPI and the embedding model from Hugging Face. Set
+  `NEXUS_OFFLINE=1` after that.
+- **Out:** nothing, unless you run `eval --agent` (through your own Claude or Codex CLI) or
+  `eval share` (numbers only). Both ask first.
+- **Stored:** the index in `<project>/.nexus/`. `index` adds it to `.git/info/exclude`, so
+  git does not commit it.
+  `nexus-mcp-ci data where` lists every file; `nexus-mcp-ci data clear` removes them.
+
+Details: [docs/PRIVACY.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/PRIVACY.md).
+
+---
+
+## Known limits
+
+- **The call graph is static.** Edges come from parsing, not from running the code. Dynamic
+  dispatch, callbacks and reflection do not show, so treat `graph` results as a lower bound.
+- **C and Rust live runs used more tokens** than Grep and Read on the older 2.2.2 build (see
+  Results). A rerun on the current build is pending.
+- **Memory:** about 90 MB idle, about 270 MB with the embedding model loaded and about 310 MB while indexing a small project
+  ([measurements](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/MEMORY.md)).
+- **Freshness:** edits are picked up after a debounce of a few seconds, not instantly.
+- **Transport:** stdio only.
+
+---
+
+## Documentation
+
+- [Benchmarks](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.html): every number, the build of each row, the method and the raw data
+- [Evaluate](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/EVALUATE.md), [Installation](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/INSTALLATION.md), [Usage](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/USAGE_GUIDE.md), [Configuration](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/CONFIGURATION.md), [Troubleshooting](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/TROUBLESHOOTING.md), [FAQ](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/FAQ.md)
+- [Architecture](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/ARCHITECTURE.md), [Comparison with other tools](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/COMPARISON.md), [Decision records](https://github.com/jaggernaut007/nexus-mcp-ci/tree/main/docs/adr), [Changelog](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/CHANGELOG.md)
+- All docs: [docs/README.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/README.md). For agents: [llms.txt](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/llms.txt).
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/CONTRIBUTING.md) and the
+[developer guide](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/DEVELOPER_GUIDE.md):
+
+```bash
+git clone https://github.com/jaggernaut007/nexus-mcp-ci.git && cd nexus-mcp-ci
+pip install -e ".[dev]"
+pytest -v && ruff check .
+```
+
+A change ships only when it lowers the agent's token use and keeps the search accuracy gate
+(`python -m evals.retrieval.run`). The rule is in [CONTRIBUTING.md](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/CONTRIBUTING.md).
+
+Nexus-MCP grew from two MIT projects: [CodeGrok MCP](https://github.com/shreyasjagannath/CodeGrok_mcp)
+by [rdondeti](https://github.com/rdondeti) and [code-graph-mcp](https://github.com/entrepeneur4lyf/code-graph-mcp)
+by [entrepeneur4lyf](https://github.com/entrepeneur4lyf) ([ADR-001](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/adr/ADR-001-single-mcp-consolidation.md)).
+
+---
+
+## License
+
+[MIT](https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/LICENSE).
+
+---
+
+# Section 2: Evaluate on your project
+
+# Evaluate Nexus-MCP on your code
+
+Measure Nexus-MCP on your own project before you adopt it. The first check is free, runs offline
+and calls no LLM. Your code does not leave your machine.
+
+```bash
+uvx --python 3.12 nexus-mcp-ci eval
+```
+
+The command indexes the current folder in a temporary place, asks about 30 questions made from
+your own code, and compares two ways to reach the right file:
+
+- **Grep and Read**: the way an agent works without Nexus-MCP.
+- **Nexus-MCP**: one `search` call, plus file reads only when the search misses.
+
+It prints a verdict ("Strong fit", "Likely fit" or "Weak fit"), a table, and a "Data in this run"
+block. The first run downloads the embedding model once (about 32 MB).
+
+## Choose what to evaluate
+
+| Command | What it reads | Network |
+|---|---|---|
+| `nexus-mcp-ci eval` | the current folder | none (after the model download) |
+| `nexus-mcp-ci eval path/to/project` | that folder | none |
+| `nexus-mcp-ci eval https://github.com/pallets/flask` | a shallow clone of a public repo | `git clone` |
+| `nexus-mcp-ci eval --example` | the installed Nexus-MCP source (59 files) | none |
+
+Use a local path for private code: it never leaves the machine. Use a public URL when you want a
+result that other people can repeat (the run records the commit).
+
+`uvx` needs Python 3.10 to 3.12. If your default Python is newer, run
+`uvx --python 3.12 nexus-mcp-ci eval`. `pipx run nexus-mcp-ci eval` and
+`pip install nexus-mcp-ci && nexus-mcp-ci eval` also work.
+
+## Read the verdict
+
+| Verdict | Rule |
+|---|---|
+| Strong fit | Right file in the top 3 at least 10 points more often, and at least 30% fewer tokens |
+| Likely fit | Right file in the top 3 at least as often, and at least 15% fewer tokens |
+| Weak fit | Anything else, or a project with fewer than 50 files |
+
+A "Weak fit" is a valid result. On a small or very well named project, Grep and Read are cheap,
+and the report says so. On an 18-file toy project and on a synthetic 119-file project,
+Grep and Read used fewer tokens.
+
+The numbers are a token proxy (characters divided by 4), not a bill. The agent tier below
+measures the real cost.
+
+Example results (2026-11-03, 30 to 40 questions each, an older build). The README and the
+[benchmarks page](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.html) have the latest
+run of 10 repos in 10 languages, Chromium `base/` included:
+
+| Project | Files | Verdict | Median tokens: Grep and Read → Nexus-MCP | Right file first |
+|---|---:|---|---:|---:|
+| [Chromium `base/`](https://github.com/chromium/chromium/tree/599789097af11286fca074380e8a3634cea2fa25/base) | 3,638 | Strong fit | 17,998 → 950 | 40% → 70% |
+| [pallets/click](https://github.com/pallets/click) | 91 | Strong fit | 24,774 → 1,301 | 27% → 97% |
+| Nexus-MCP source (`--example`) | 59 | Likely fit | 5,385 → 1,234 | 70% → 93% |
+
+Indexing took about 25 minutes for Chromium `base/`, 1 to 2 minutes for click and about 1 minute for the Nexus-MCP source, on a laptop. The click and Nexus-MCP rows are in
+`benchmarks/published/results.json` (`quick_tier`); the Chromium row was replaced there by a
+newer run.
+
+Question kinds:
+
+- `concept`: the first sentence of a docstring, with the name removed (Python only).
+- `described`: the words of the name and of its class.
+- `lookup`: the exact name. This kind measures tokens only.
+
+The right file is the file that defines the symbol, from the parser. It never comes from the
+Nexus-MCP ranking.
+
+## The agent tier (paid, opt-in)
+
+```bash
+nexus-mcp-ci eval --agent claude                       # Claude Sonnet, Grep and Read against Nexus-MCP
+nexus-mcp-ci eval --agent claude:haiku,claude:sonnet   # two models
+nexus-mcp-ci eval --agent codex:gpt-5-codex            # Codex, experimental
+nexus-mcp-ci eval --preset efficient --agent claude:haiku,claude:sonnet
+```
+
+- It runs your own `claude` or `codex` CLI, with your own login, on tasks made from your code.
+- It sends the prompts and the code that the agent reads to Anthropic or OpenAI.
+- It shows a cost estimate and asks before it starts. It stops starting runs at `--max-usd`
+  (default $5).
+- Conditions: `baseline` (Grep, Glob and Read), `mcp` (the server), `nexus` (the server and its
+  skill). Choose with `--conditions baseline,mcp,nexus`.
+- Presets: `quick` (Claude Sonnet, 4 tasks), `matrix` (every `--agent` model), `efficient`
+  (adds `mcp`, then names the cheapest model and setup whose accuracy is not below the baseline
+  of the same model).
+- One run per task has about 20% cost noise. Treat a small difference as a tie.
+
+Run `nexus-mcp-ci eval doctor` first. It checks ripgrep, the cached model, the `claude` and
+`codex` CLIs and the results folder.
+
+## Saved results
+
+Every run is saved in `~/.nexus-mcp/evals/<run-id>/` (`report.md`, `report.json`, `env.json`)
+and listed in `history.jsonl`. The folder `~/.nexus-mcp/` also holds `links.json`, the registry of linked repos (see ADR-030).
+
+```bash
+nexus-mcp-ci eval list
+nexus-mcp-ci eval show <run-id>
+nexus-mcp-ci eval show <run-id> --json
+```
+
+Add `--out DIR` to copy the report into your project. Set `NEXUS_EVAL_HOME` to keep results
+somewhere else.
+
+## Share a result (optional)
+
+```bash
+nexus-mcp-ci eval share <run-id>
+```
+
+It prints the exact payload: versions, size band, languages and the numbers. It holds no paths,
+no code, no question text and no local project name. A public repo URL and commit are included
+only for a URL source. It posts nothing unless you answer yes. With a logged-in `gh` it opens an
+issue on `jaggernaut007/nexus-mcp-ci`; otherwise it prints the issue-form link. Accepted results
+appear in the community table of the [benchmarks page](https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.html).
+There is no telemetry.
+
+## Adopt
+
+If the verdict is good:
+
+```bash
+claude mcp add nexus-mcp -- nexus-mcp-ci
+```
+
+Run the eval with `--keep-index` first, and the index in `.nexus/` is ready when the server
+starts. The index holds code snippets, so the eval adds `.nexus/` to `.git/info/exclude` of
+the repo. Git then does not commit the folder.
+
+## Remove everything
+
+```bash
+nexus-mcp-ci data where
+nexus-mcp-ci data clear --evals --yes
+```
+
+See [PRIVACY.md](PRIVACY.md) for every storage location and the shell commands that do the same.
+
+## Codex and other agents
+
+Codex reads `SKILL.md` files. Copy the evaluate skill to use it from Codex:
+
+```bash
+mkdir -p ~/.agents/skills/nexus-evaluate
+cp plugin/skills/evaluate/SKILL.md ~/.agents/skills/nexus-evaluate/SKILL.md
+```
+
+In Claude Code, install the plugin and run `/nexus-mcp:evaluate`.
+
+---
+
+# Section 3: Privacy and data
+
+# Privacy and data
+
+Nexus-MCP processes your code on your machine. The server makes no network calls. It has no
+telemetry and needs no API key.
+
+## What crosses the network
+
+Only the flows below cross the network. Each one is named in the CLI output before it starts.
+
+| Flow | Direction | When | What | How to stop it |
+|---|---|---|---|---|
+| Package install | in | `pip install` or `uvx`, once | the wheel from PyPI | install from a local wheel |
+| Embedding model | in | the first index, once | `Xenova/bge-small-en-v1.5` from Hugging Face: the int8 ONNX file and the tokenizer (~32 MB, one pinned commit). With the optional `torch` extra: `BAAI/bge-small-en-v1.5` (~130 MB) | set `NEXUS_OFFLINE=1` after the first download, or copy the model cache |
+| Repo URL source | in | `eval <url>` only | `git clone --depth 1` of that public repo | use a local path |
+| Agent tier | **out** | `eval --agent` only, after you answer yes | the prompts and the code that the agent reads, sent through **your own** `claude` or `codex` CLI to Anthropic or OpenAI | do not use `--agent`; the quick tier sends nothing |
+| Share | **out** | `eval share`, after you answer yes to the exact payload | allow-listed numbers only: no paths, no code, no question text | do not run `share` |
+
+Defaults that protect you:
+
+- `HF_HUB_DISABLE_TELEMETRY=1` is set unless you set it yourself.
+- `NEXUS_OFFLINE=1` also sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. The model load then
+  fails clearly if the model is not cached.
+- A test (`tests/test_evaluate_quick.py::test_quick_tier_makes_no_network_connection`) blocks
+  every socket connection and runs the quick tier. It must pass.
+
+## What is stored, and where
+
+| Data | Default location | Holds your code? | Change it with |
+|---|---|---|---|
+| Project index: code chunks, vectors, BM25 (LanceDB `chunks`) | `<project>/.nexus/lancedb/` | **yes**, code snippets | `NEXUS_STORAGE_DIR` |
+| Memories (LanceDB `memories`) | `<project>/.nexus/lancedb/` | only what the agent stores | `NEXUS_STORAGE_DIR` |
+| Code graph (SQLite) | `<project>/.nexus/graph.db` | symbol names and paths | `NEXUS_STORAGE_DIR` |
+| Embedding model | `~/.cache/huggingface/hub/` | no | `HF_HOME` |
+| Audit log | stderr (your MCP client log); a file only if you set one | tool arguments, with secrets redacted | `NEXUS_AUDIT_LOG_FILE`, `NEXUS_AUDIT_ENABLED` |
+| Links registry: names, paths and repo ids of linked repos | `~/.nexus-mcp/links.json` | no: paths only | `NEXUS_LINKS_FILE` |
+| Eval results | `~/.nexus-mcp/evals/` | no: numbers only; question text stays local | `NEXUS_EVAL_HOME` |
+| Eval index | the OS temp folder, deleted at exit | yes, while the eval runs | `--keep-index` writes it to `<project>/.nexus/` |
+| Eval clones | `~/.cache/nexus-mcp/eval/repos/` | the public repo | `NEXUS_EVAL_CACHE` |
+| `uvx` package cache | the `uv` cache folder | no | `uv cache clean nexus-mcp-ci` |
+
+The index holds code, so it must not go into a commit. `index` keeps it out of git for you:
+
+- When the index folder is in a git work tree and no ignore rule covers it, `index` adds the
+  line `.nexus/` to `.git/info/exclude` of that repo.
+- That file is local to your clone and git never commits it. Your tracked `.gitignore` does
+  not change.
+- In a linked git worktree, the line goes into the exclude file of the main repo. It then
+  applies to all worktrees.
+- A custom `NEXUS_STORAGE_DIR` inside the repo gets a line with its path from the repo root.
+  A folder outside a git repo gets no line.
+- Set `NEXUS_GIT_EXCLUDE=false` to turn this off.
+
+The exclude line protects only your clone. Add `.nexus/` to `.gitignore` when you want the
+same rule for each person on the team. `nexus-mcp-ci data where` warns when the index folder
+is not ignored.
+
+## See and remove your data
+
+```bash
+nexus-mcp-ci data where                     # every location, with its size
+nexus-mcp-ci data export-memories           # write memories to nexus-memories.json first
+nexus-mcp-ci data clear --memories          # dry run: lists what it would delete
+nexus-mcp-ci data clear --memories --yes    # delete only the memories table
+nexus-mcp-ci data clear --all --yes         # index, memories, graph, eval results, clones, model
+```
+
+- `clear` is a dry run unless you add `--yes`.
+- `clear` refuses a folder that does not look like a Nexus-MCP store.
+- Stop your MCP client first: `clear` cannot see a server that runs in another process.
+- Targets: `--index`, `--memories`, `--graph`, `--evals`, `--clones`, `--models`, `--all`.
+
+Shell commands that do the same, if you prefer not to run our code to remove our data:
+
+```bash
+rm -rf .nexus
+rm -rf ~/.nexus-mcp ~/.cache/nexus-mcp   # also removes the links registry
+rm -rf ~/.cache/huggingface/hub/models--Xenova--bge-small-en-v1.5
+# with the torch extra:
+rm -rf ~/.cache/huggingface/hub/models--BAAI--bge-small-en-v1.5
+uv cache clean nexus-mcp-ci
+```
+
+## Uninstall
+
+1. Remove the server from your client: `nexus-mcp-ci setup --uninstall --yes`,
+   `claude mcp remove nexus-mcp`, or `/plugin uninstall nexus-mcp@nexus-mcp`.2. Remove the package: `pip uninstall nexus-mcp-ci`.
+3. Remove the data: `nexus-mcp-ci data clear --all --yes` before step 2, or the shell commands
+   above after it.
+
+---
+
+# Section 4: Installation Guide
+
+# Nexus-MCP Installation Guide
+
+[![jaggernaut007/Nexus-MCP MCP server](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP/badges/card.svg)](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP)
+[![jaggernaut007/Nexus-MCP MCP server](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP/badges/score.svg)](https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP)
+
+## Quickest way: one command
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Then ask your agent
+"Install Nexus-MCP from https://github.com/jaggernaut007/nexus-mcp-ci", or run:
+
+```bash
+uvx --python 3.12 nexus-mcp-ci setup
+```
+
+`setup` finds your MCP clients (Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI,
+Codex, Cline), shows each change, and asks before it writes. It adds the server and a short skill
+that tells the agent when to use each tool. Useful flags: `--dry-run` (show only), `--client codex`
+(one client), `--yes` (do not ask), `--no-skill`, `--uninstall`. Reload your client afterwards.
+
+Other ways in: the Claude Code plugin, a Claude Desktop extension, a Gemini CLI extension, install
+links for VS Code and Cursor, a Docker image and a GitHub Action. See
+[DISTRIBUTION.md](DISTRIBUTION.md). The rest of this page is the manual route.
+
+---
+
+## Prerequisites
+
+- **Python 3.10, 3.11, or 3.12** (Python 3.13+ is not yet supported by tree-sitter-languages)
+- **pip** (comes with Python)
+- **ripgrep (rg)** (recommended for 100% search coverage fallback)
+
+Check your Python version:
+
+```bash
+python3 --version
+```
+
+If you have multiple Python versions, ensure you use 3.10 or later.
+
+---
+
+## Install from PyPI (recommended)
+
+The simplest way to install Nexus-MCP:
+
+```bash
+pip install nexus-mcp-ci
+```
+
+With optional extras:
+
+```bash
+# With PyTorch (the model bge-small-en-torch, uses a GPU when present, large install)
+pip install 'nexus-mcp-ci[torch]'
+```
+
+The default install has no PyTorch and runs the embedding model on the CPU with ONNX Runtime.
+A GPU is used only by the PyTorch model: install the extra and set
+`NEXUS_EMBEDDING_MODEL=bge-small-en-torch`. It picks CUDA, then Apple MPS, then the CPU.
+
+After installing, the `nexus-mcp` command is available globally:
+
+```bash
+nexus-mcp
+```
+
+> **Virtual environment recommended:** While `pip install nexus-mcp-ci` works globally, using a virtual environment avoids dependency conflicts:
+> ```bash
+> python3 -m venv ~/.nexus-mcp-venv
+> source ~/.nexus-mcp-venv/bin/activate
+> pip install nexus-mcp-ci
+> ```
+
+---
+
+## Install from Source (for development)
+
+### Quick Start (Setup Script)
+
+```bash
+# Clone the repository
+git clone https://github.com/jaggernaut007/nexus-mcp-ci.git
+cd nexus-mcp-ci
+
+# Run setup script (creates venv, installs deps, verifies)
+./setup.sh
+```
+
+**Setup script options:**
+
+| Flag | Description |
+|------|-------------|
+| `--clean` | Remove existing venv before creating new |
+| `--prod` | Install production dependencies only (no dev) |
+| `--no-verify` | Skip verification step |
+| `--help` | Show help message |
+
+Examples:
+
+```bash
+./setup.sh                       # Dev install (pytest, ruff, mypy)
+./setup.sh --clean               # Remove old venv, fresh install
+./setup.sh --prod                # Production-only (no dev tools)
+./setup.sh --clean --prod        # Clean production install
+```
+
+After setup, activate the environment:
+
+```bash
+source .venv/bin/activate
+```
+
+### Manual Install from Source
+
+```bash
+git clone https://github.com/jaggernaut007/nexus-mcp-ci.git
+cd nexus-mcp-ci
+
+# Option 1: Production only
+pip install -e .
+
+# Option 2: With dev dependencies
+pip install -e ".[dev]"
+
+# Option 4: With PyTorch (the model bge-small-en-torch)
+pip install -e ".[torch]"
+```
+
+---
+
+## Verify Installation
+
+```bash
+# Check the module imports correctly
+python3 -c "import nexus_mcp; print('OK')"
+
+# Check the CLI is available
+nexus-mcp --help
+
+# Run the self-test demo (exercises the 8 tools and the Python API)
+python self_test/demo_mcp.py
+```
+
+---
+
+## AI Tool Integrations
+
+### Claude Code (CLI)
+
+### Tool names by client
+
+Use one server name everywhere: `nexus-mcp`. The prefix that a client adds to each tool
+name comes from that name, so it differs by route:
+
+| Route | Tool name the agent sees |
+|---|---|
+| `claude mcp add nexus-mcp -- nexus-mcp-ci` | `mcp__nexus-mcp__search` |
+| Claude Code plugin (`/plugin install nexus-mcp@nexus-mcp`) | `mcp__plugin_nexus-mcp_nexus-mcp__search` |
+| Claude Desktop, Cursor, Cline (`"nexus-mcp"` key) | `search`, shown under the server name |
+| Codex (`[mcp_servers.nexus-mcp]`) | `search`, called through the server `nexus-mcp` |
+
+Project files and prompts should name tools without the prefix (`search`, `graph`).
+
+### Claude Code plugin (recommended)
+
+The plugin registers the server and adds a routing skill. Install the package, then run
+`/plugin marketplace add jaggernaut007/nexus-mcp-ci` and `/plugin install nexus-mcp@nexus-mcp`.
+Do not also run `claude mcp add`; that registers the server twice.
+
+### Codex CLI
+
+```bash
+codex mcp add nexus-mcp -- nexus-mcp-ci
+```
+
+or in `~/.codex/config.toml` (or a trusted project's `.codex/config.toml`):
+
+```toml
+[mcp_servers.nexus-mcp]
+command = "nexus-mcp-ci"
+startup_timeout_sec = 60   # the first start loads the embedding model; the default is 10
+```
+
+Codex reads the server instructions on connect. Add the short block from the README to
+your `AGENTS.md` if you want the rules in the project too.
+
+**If installed via pip (recommended):**
+
+```bash
+# If nexus-mcp is on your PATH (pip install nexus-mcp-ci)
+claude mcp add nexus-mcp -- nexus-mcp-ci
+
+# With environment variables
+claude mcp add nexus-mcp -e NEXUS_EMBEDDING_MODEL=bge-small-en -- nexus-mcp-ci
+```
+
+**If installed in a virtual environment:**
+
+```bash
+# Use the full venv path so the MCP client finds the right Python
+claude mcp add nexus-mcp -- /path/to/Nexus-MCP/.venv/bin/nexus-mcp
+
+# If updating an existing registration, remove first
+claude mcp remove nexus-mcp
+claude mcp add nexus-mcp -- /path/to/Nexus-MCP/.venv/bin/nexus-mcp
+```
+
+> **Why use the full venv path?** MCP clients spawn the server as a subprocess. If you just use `nexus-mcp`, it resolves to whatever Python is on your system PATH — which may not have the required dependencies installed. Using the venv path ensures the server runs with the correct, isolated environment.
+
+**Manual config** — add to your settings (`~/.claude/settings.json`):
+
+```json
+{
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "nexus-mcp-ci"
+    }
+  }
+}
+```
+
+**After setup**, reload your VS Code window (Cmd+Shift+P → "Reload Window") or restart Claude Code for the MCP server to start.
+
+**Usage in Claude Code:**
+```
+> index my codebase at ./my-project
+> search for authentication logic
+> find_symbol User
+> explain Config
+```
+
+---
+
+### Claude Desktop
+
+Add to your Claude Desktop configuration:
+
+| Platform | Config File Location |
+|----------|---------------------|
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Linux | `~/.config/Claude/claude_desktop_config.json` |
+
+```json
+{
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "nexus-mcp-ci",
+      "args": []
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving.
+
+---
+
+### Cursor
+
+Cursor supports MCP servers through its extension system:
+
+1. **Open Settings** → Extensions → MCP
+2. **Add Server Configuration**:
+
+```json
+{
+  "nexus-mcp": {
+    "command": "nexus-mcp-ci",
+    "transport": "stdio"
+  }
+}
+```
+
+Or add to `.cursor/mcp.json` in your project:
+
+```json
+{
+  "servers": {
+    "nexus-mcp": {
+      "command": "nexus-mcp-ci"
+    }
+  }
+}
+```
+
+---
+
+### Windsurf (Codeium)
+
+Windsurf supports MCP through Cascade:
+
+1. Open **Cascade Settings**
+2. Navigate to **MCP Servers**
+3. Add configuration:
+
+```json
+{
+  "nexus-mcp": {
+    "command": "nexus-mcp-ci",
+    "transport": "stdio"
+  }
+}
+```
+
+---
+
+### Cline (VS Code)
+
+Add to Cline's MCP settings in VS Code:
+
+1. Open Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`)
+2. Search "Cline: Open MCP Settings"
+3. Add:
+
+```json
+{
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "nexus-mcp-ci"
+    }
+  }
+}
+```
+
+---
+
+### Zed Editor
+
+Zed supports MCP through its assistant panel. Add to settings:
+
+```json
+{
+  "assistant": {
+    "mcp_servers": {
+      "nexus-mcp": {
+        "command": "nexus-mcp-ci"
+      }
+    }
+  }
+}
+```
+
+---
+
+### Continue (VS Code / JetBrains)
+
+Add to your Continue configuration (`~/.continue/config.json`):
+
+```json
+{
+  "mcpServers": [
+    {
+      "name": "nexus-mcp",
+      "command": "nexus-mcp-ci"
+    }
+  ]
+}
+```
+
+---
+
+### Generic MCP Client
+
+For any MCP-compatible client, use stdio transport:
+
+```bash
+# Command to run
+nexus-mcp
+
+# Transport
+stdio (stdin/stdout)
+
+# Protocol
+Model Context Protocol (MCP)
+```
+
+---
+
+## Configuration
+
+All settings use the `NEXUS_` environment variable prefix:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `NEXUS_STORAGE_DIR` | `.nexus` | Storage directory for indexes and graph DB |
+| `NEXUS_EMBEDDING_MODEL` | `bge-small-en` | Embedding model: `bge-small-en` (int8 ONNX) or `bge-small-en-torch` (needs the `torch` extra) |
+| `NEXUS_EMBEDDING_DEVICE` | `auto` | PyTorch model only: `auto`, `cpu`, `cuda` or `mps`. The ONNX model is CPU only |
+| `NEXUS_MAX_FILE_SIZE_MB` | `10` | Skip files larger than this |
+| `NEXUS_CHUNK_MAX_CHARS` | `4000` | Max characters per code chunk |
+| `NEXUS_MAX_MEMORY_MB` | `350` | Memory budget in MB |
+| `NEXUS_SEARCH_MODE` | `hybrid` | Search mode: `hybrid`, `vector`, or `bm25` |
+| `NEXUS_LOG_LEVEL` | `INFO` | Logging level |
+| `NEXUS_LOG_FORMAT` | `text` | Log format: `text` or `json` |
+| `NEXUS_PERMISSION_LEVEL` | `full` | Permission level: `full` or `read` |
+| `NEXUS_AUDIT_ENABLED` | `true` | Enable audit logging |
+| `NEXUS_RATE_LIMIT_ENABLED` | `false` | Enable per-tool rate limiting |
+| `NEXUS_AUTO_WATCH` | `true` | Auto-reindex on file change (debounced watcher started after `index`) |
+| `NEXUS_STALENESS_CHECK_INTERVAL` | `15` | Seconds between `status()`/`search()` staleness checks |
+
+Example:
+
+```bash
+NEXUS_LOG_LEVEL=DEBUG NEXUS_SEARCH_MODE=vector nexus-mcp
+```
+
+---
+
+## Running Tests
+
+```bash
+# All tests (843)
+pytest -v
+
+# Skip slow performance benchmarks
+pytest -m "not slow"
+
+# Lint
+ruff check .
+```
+
+---
+
+## Troubleshooting
+
+### The model needs PyTorch, or the model download fails
+
+If you see `This embedding model needs PyTorch`, you set `NEXUS_EMBEDDING_MODEL=bge-small-en-torch`
+without the extra. Install it, or use the default model:
+
+```bash
+pip install 'nexus-mcp-ci[torch]'
+# or
+NEXUS_EMBEDDING_MODEL=bge-small-en nexus-mcp-ci
+```
+
+The default model downloads one 32 MB file from the Hugging Face hub on first use. Without a
+network, copy the Hugging Face cache (`~/.cache/huggingface`) to the machine, or set `HF_HOME`.
+
+**MCP server not picking up new packages:** If you installed packages but the MCP server still errors, the server process needs a restart. Reload your VS Code window, restart Claude Code, or restart Claude Desktop.
+
+**`NEXUS_EMBEDDING_MODEL=jina-code`:** the model was removed in 3.0.0. Use `bge-small-en` and re-index.
+
+### `ModuleNotFoundError: No module named 'nexus_mcp'`
+
+Ensure you installed with `pip install -e .` from the project root and are using the correct Python version (3.10+). If using a venv, make sure it's activated: `source .venv/bin/activate`.
+
+### `tree-sitter` FutureWarning
+
+The warning `Language(path, name) is deprecated` is harmless and comes from the tree-sitter-languages compatibility layer. It does not affect functionality.
+
+### High memory usage during indexing
+
+The embedding model is loaded during indexing and unloaded after. Peak RSS may exceed the 350MB target briefly. Set `NEXUS_MAX_MEMORY_MB` to adjust the budget.
+
+### `pip` resolves dependency conflicts
+
+If you see dependency conflict warnings from other installed packages, these are unrelated to Nexus-MCP and can be safely ignored as long as `import nexus_mcp` succeeds.
+
+### Demo fails at indexing step
+
+Ensure `tree-sitter==0.21.3` and `tree-sitter-languages>=1.10.0` are installed. These are pinned for compatibility.
+
+### Server not found after install
+
+If `nexus-mcp` command is not found, ensure the install location is on your PATH. With a venv, activate it first. Without a venv, you may need `python3 -m nexus_mcp.server` as a fallback.
+
+### MCP client can't connect
+
+- Ensure `nexus-mcp` is on the PATH that the MCP client uses
+- If installed in a venv, use the full path: `/path/to/Nexus-MCP/.venv/bin/nexus-mcp`
+- Check the client's logs for connection errors
+
+---
+
+# Section 5: Usage Guide
+
+# Usage Guide
+
+## Getting Started
+
+### Installation
+
+```bash
+# Install from PyPI
+pip install nexus-mcp-ci
+
+# Optional: with PyTorch (the model bge-small-en-torch, faster on Apple Silicon, large install)
+pip install 'nexus-mcp-ci[torch]'
+```
+
+Or install from source for development:
+
+```bash
+git clone https://github.com/jaggernaut007/nexus-mcp-ci.git
+cd nexus-mcp-ci
+pip install -e ".[dev]"
+```
+
+### Running the Server
+
+```bash
+nexus-mcp-ci
+```
+
+The server starts on stdio (the default MCP transport). Configure your MCP client to connect to `nexus-mcp-ci`. The `nexus-mcp` command is an alias for the same entry point.
+
+### MCP Client Configuration
+
+**Claude Code:**
+
+```bash
+claude mcp add nexus-mcp -- nexus-mcp-ci
+```
+
+**Claude Desktop** (add to `~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "nexus-mcp-ci",
+      "args": []
+    }
+  }
+}
+```
+
+**Other MCP clients** (Cursor, Windsurf, Cline, etc.):
+
+```json
+{
+  "nexus-mcp": {
+    "command": "nexus-mcp-ci",
+    "transport": "stdio"
+  }
+}
+```
+
+See the full [Installation Guide](INSTALLATION.md) for client-specific instructions.
+
+## Tool Reference
+
+Nexus-MCP exposes 8 tools. The v2.0.0 release merged the old 15 tools; see the [CHANGELOG](../CHANGELOG.md) for the old-to-new mapping and [ADR-017](adr/ADR-017-tool-consolidation.md) for the reason.
+
+### Discovery & Indexing
+
+#### `index`
+Index a codebase directory. Call it before any other tool except `status`.
+
+```
+# Single directory
+index(path="/path/to/your/project")
+
+# Multiple directories (comma-separated)
+index(path="/path/to/project/src,/path/to/project/lib,/path/to/project/tests")
+
+# Multiple directories (using paths parameter)
+index(path="/path/to/project/src", paths="/path/to/project/lib,/path/to/project/tests")
+```
+
+Parameters:
+- `path` — Absolute path to the codebase directory. Accepts comma-separated paths for multi-folder indexing.
+- `paths` — (Optional) Additional comma-separated paths to index alongside `path`.
+
+When you give multiple paths, the server indexes each folder in sequence (discover → parse → embed → store) and merges the results into shared engines. This keeps peak RAM low. The server removes duplicate files across overlapping paths.
+
+Returns indexing statistics: file count, symbol count, chunk count, graph size and timing. Later calls run an incremental reindex (only changed files). The tool reports progress while it runs. When it finishes, a file watcher keeps the index fresh (`NEXUS_AUTO_WATCH`, default on).
+
+#### `status`
+Check whether a codebase is indexed, index size, engine availability and memory usage.
+
+```
+status()
+```
+
+Returns version, indexing state, chunk counts, graph stats, peak RSS memory and a `hint` field. If files changed since the last index, the result includes `stale` and `staleness_warning`, and the server starts a background reindex. The staleness check runs at most once every `NEXUS_STALENESS_CHECK_INTERVAL` seconds (default 15).
+
+When the project has linked repos, the result also has a `linked` list. Each entry has `name`, `path`, `files`, `stale` and `skip_reason`. `skip_reason` is `null` when the repo is attached. A skipped link does not stop the project. When a linked repo is stale, the result has `linked_warning`. The server never changes a linked index. Run `nexus-mcp-ci link --refresh` to index it again.
+
+#### Linked repos
+Link another repo, such as the back end of a front end, from the folder of the project:
+
+```bash
+nexus-mcp-ci link ../backend --name backend   # index it if needed, then save the link
+nexus-mcp-ci links                            # show the links and their state
+nexus-mcp-ci link --refresh                   # index the changed files of every linked repo
+nexus-mcp-ci unlink backend                   # remove the link; the index stays on disk
+```
+
+`search` and `find_symbol` also look in the linked repos. A result of a linked repo shows the link name first in its path (`backend/src/app.py`). `find_symbol` with `detail="full"` adds a `repo` field. If a file of a linked repo changed after its index, the result has no snippet for it and the `warning` tells you to run `nexus-mcp-ci link --refresh`.
+
+`graph` follows client calls to the routes of linked repos (ADR-030). A call from a client to a route that another repo serves has an edge, and the answer adds `linked_callers` (who calls this route handler), `linked_callees` (which route a client function calls) or, with `transitive=true`, `linked_impacted` (the screens and callers that a change reaches in the other repos). A line ends with `via GET /orders/{}`; with `detail="full"` an entry has `via`, `resolution` (`exact` or `suffix`) and `repo`. A symbol that only a linked repo defines is found too. An edge exists only when exactly one route fits, so the list is a lower bound. Read: Python (FastAPI and Flask routers with a prefix in the same file, `requests`, `httpx`), and JavaScript and TypeScript (Express-style routes, NestJS, Next.js route files, `fetch`, `axios`, `ky`, `$fetch`). A client URL that starts with a base-URL variable (`${BASE}/orders`) is read from its first `/`. A call in a test file and a call to a host outside the project get no edge. The edges are in memory: nothing is saved with them, and they are built again after a reindex. Inside one repo the boundary edges of ADR-026 are used.
+The links are in `~/.nexus-mcp/links.json` (`NEXUS_LINKS_FILE`). Each repo keeps its own index in `<repo>/.nexus`. See [ADR-030](adr/ADR-030-linked-repos.md).
+
+#### `map`
+Project overview: files, languages, modules and structure. Use it before you list directories or open files one by one.
+
+```
+map(detail="summary")        # files, languages, symbol counts, quality, top modules
+map(detail="architecture")   # layers, dependencies, classes, entry points, hub symbols
+map(detail="full")           # both
+```
+
+`map` replaces the old `overview()` and `architecture()` tools.
+
+### Search
+
+#### `search`
+Finds code by meaning or keyword: semantic + keyword + graph search, with code snippets.
+
+```
+search(query="authentication middleware", limit=10)
+```
+
+Parameters:
+- `query` — Natural language or code query. Exact names (`parse_config`) bring their definitions first.
+- `limit` — Max results (1-100, default 10)
+
+The schema that the model sees holds only these two. The Python API (`nexus_mcp.core_api.search`) also takes `language`, `symbol_type` ("function", "class", "method", "variable" or "module"), `mode` ("hybrid", "vector" or "bm25"), `live_grep` and `detail` ("compact" or "full"). Agents used none of them in 49 calls, and each parameter costs prompt tokens on every turn.
+
+Returns results with `filepath` (relative), `code_snippet`, `symbol_name`, `symbol_type`, `line_start`/`line_end`, and a `hint` field. A compact response has only `total`, `results`, `hint` and, when the index is stale, `warning`; `detail="full"` adds `query`, `search_mode`, `engines_used` and the `language` of each result. With `detail="compact"` each of the top 3 results carries its whole symbol, up to 2000 characters (cut at a line boundary and marked `(truncated)` when longer), so the agent can answer without a file read. The other results show the signature and the first docstring line (160 characters at most, with no `(truncated)` mark). The snippet is the code only: the stored chunk text also has a `# path:line` line, a `type: name` line, a copy of the signature and docstring, and `Imports:` and `Calls:` lines, and compact mode leaves those out. The fields that repeat the snippet (`signature`, `docstring`, `parent`), the internal fields (`id`, `score`, `rrf_score`, `_fusion_sources`, `absolute_path`) and empty values are also left out. Measured on a 460-file project, a compact result is about 7,000 characters, 40% of a full one.
+
+Results in test files come after results in source files, unless the query itself asks for tests (a word such as "test", "fixture" or "mock", or a name such as `test_login`). No result is removed. On a 45,000-chunk index of django, where 70% of the chunks are tests, this raised hit@1 from 6 of 12 to 8 of 12 task queries. A query can hold exact names written as `snake_case` or `CamelCase` (`"parse_config RetryPolicy"`): their definitions come first, and a file that defines more of the names comes before the others. Hybrid mode fuses vector and keyword results; With `detail="full"` the snippet is up to 2000 characters and those fields are present. Raw embedding vectors are always stripped. The tool falls back to live grep on its own when hybrid results are sparse. If the index looks stale, the result carries a `warning` (in full mode the field is always there and is null when the index is fresh). A background reindex starts, and the results still return at once.
+
+### Graph Analysis
+
+#### `find_symbol`
+Finds symbol definitions by name. Returns file path, line numbers, type, the `code` of the symbol, and its callers and callees.
+
+```
+find_symbol(symbol_name="UserService", exact=True)
+find_symbol(symbol_name="should_keep, AUTO_APPLY_CATEGORIES, MailClassification")
+```
+
+Pass several names in one call (commas or spaces between them, 8 names at most): an agent pays for each call with one more read of its prompt. `code` is the whole symbol without its common indent, 6,000 characters at most for one symbol and 12,000 for one call; longer code is cut at a line and marked `(truncated)`, and `start_line` and `end_line` say where the rest is. A name with more than 3 definitions gets code for the first 3 (source files before test files). A name with no graph node, such as a constant, comes from the chunk table. Names with no match are in `not_found`.
+
+A class longer than 2,000 characters gets `outline` in place of `code`. The outline holds the class line, the docstring and the attributes (25 lines or 1,200 characters at most). It then has one line for each method, with its line range (60 methods at most). The result also has a `hint`: ask for `Class.method` to get the code of a method. A short class, a class with no methods in the graph, and a function keep `code`. A `Class.method` name works with `exact=False` too. `more_matches` counts the matches past the first 10 of one name.
+
+The code is read from the file at the path that the index stores, and only when that file is a regular file inside an indexed folder (symlinks are followed first), not larger than `NEXUS_MAX_FILE_SIZE_MB`; at most 1,000 lines are read for one symbol. The node of a whole file (the graph has one for each file, named like it) comes after functions and classes and has no code. When the file changed after it was indexed, so that the stored lines no longer hold the symbol, its code is left out and the result has a `warning`. A name has at most 10 entries (`more_matches` counts the rest). A symbol gets no code when less than 200 characters of the call budget are left.
+
+Use `exact=False` for fuzzy substring matching. With `detail="compact"` (default) the callers and callees are given by name as `file -> ["name:line"]`, at most 20 each (`callers_total` or `callees_total` gives the true count when there are more). With `detail="full"` each symbol has every node field and the raw relationship records with node ids. A compact result is about a third of the size of a full one.
+
+#### `graph`
+Trace the call graph of a symbol. This tool replaces `find_callers`, `find_callees` and `impact`.
+
+```
+graph(symbol_name="authenticate", direction="callers")        # who calls this
+graph(symbol_name="process_request", direction="callees")     # what this calls
+graph(symbol_name="DatabaseConnection", direction="callers",
+      transitive=True)                                         # change blast radius
+```
+
+Parameters:
+- `symbol_name` — Name of the function or symbol
+- `direction` — "callers" (default) or "callees"
+- `transitive` — `True` returns the full transitive change impact. It works only with `direction="callers"`. Run it before you refactor a shared symbol.
+- The Python API also takes `max_depth` and `detail` ("compact", or "full" with 25 symbols at most). Compact: callers or callees as `file -> ["name:line"]`, source files before test files. "full": one record for each symbol with docstring, complexity, signature types and the node id.
+
+With `transitive=True` and `detail="compact"`, the result has `total_impacted` and `impacted_files` (`file -> [names]`, every impacted symbol). The `impacted_symbols` list of records is only in `detail="full"`. A compact result is about 10% of the size of a full one.
+
+A callers result (immediate or transitive) also has `references`: every line where the name appears as a whole word, from a live text search of the project.
+
+```
+"references": {"total_files": 3, "total_lines": 6, "truncated": false,
+               "files": {"src/agents/budget.py": ["12: def ensure_budget(n):"],
+                         "src/agents/runtime.py": ["4: from budget import ensure_budget",
+                                                   "88: ensure_budget(cost)"]},
+               "test_files": {"tests/test_budget.py": 3}}
+```
+
+The caller list holds only the calls that static analysis resolved, so it is a lower bound. `references` is the complete text answer, so a separate grep is not needed. Source files come first, each line with its code (at most 8 lines per file, 60 lines in all, 110 characters per line). A source file past the budget is a line count in `more_files`. Test files are a line count each in `test_files`. `truncated` says when a cap cut the list, and the totals always count everything. In the caller lists a test file with more than 3 symbols shows 3 and `+N more`. A name with no graph node (a constant, or a language without graph support) returns its `references` with an empty caller list instead of an error.
+
+> **Limit:** call edges are static and name-based. Dynamic dispatch, callbacks and reflection are invisible, and a name shared by several definitions gets no edge. Treat results as a lower bound and use `search` for other call sites. See [Known Limitations](../README.md#known-limits).
+
+#### `analyze`
+Run code analysis on the indexed codebase: complexity metrics, dependency analysis, code smells and quality scores.
+
+```
+analyze(path="src/auth/")
+```
+
+The optional `path` parameter filters analysis to a subdirectory or file.
+
+### Memory
+
+#### `memory`
+Persist and retrieve project context across sessions. This tool replaces `remember`, `recall` and `forget`.
+
+```
+# Store
+memory(action="store",
+       content="The auth service uses JWT tokens with 24h expiry",
+       tags="auth,jwt")
+
+# Search
+memory(action="search", query="how does authentication work?", tags="auth")
+
+# Delete
+memory(action="delete", tags="temporary")
+memory(action="delete", memory_id="abc-123")
+```
+
+Parameters:
+- `action` — "store", "search" or "delete"
+- `content` — Text to store (`action="store"`)
+- `query` — Natural language query (`action="search"`)
+- `tags` — Comma-separated; they set the tags when you store and filter when you search or delete
+- `memory_id` — The note to delete (`action="delete"`)
+- The Python API also takes `memory_type`, `ttl`, `project` and `limit`.
+
+Memory types: note (default), decision, conversation, status, preference, doc.
+
+With `NEXUS_PERMISSION_LEVEL=read`, `memory` allows `action="search"` only. `store` and `delete` need the `full` level.
+
+## Configuration
+
+Set via environment variables before starting the server:
+
+```bash
+# Embedding model selection
+export NEXUS_EMBEDDING_MODEL=bge-small-en       # Default: bge-small-en (384d, int8 ONNX, CPU)
+                                                 # bge-small-en-torch needs the `torch` extra
+export NEXUS_EMBEDDING_DEVICE=auto               # PyTorch model only: auto, cpu, cuda, mps. ONNX is CPU only
+
+# Search tuning
+export NEXUS_SEARCH_MODE=hybrid          # hybrid, vector, or bm25
+export NEXUS_FUSION_WEIGHT_VECTOR=0.5    # Vector weight in RRF
+export NEXUS_FUSION_WEIGHT_BM25=0.3      # BM25 weight in RRF
+export NEXUS_WARM_START=true             # Load the index and the model while the server starts
+
+# Resource limits
+export NEXUS_MAX_FILE_SIZE_MB=10         # Skip files larger than this
+export NEXUS_MAX_MEMORY_MB=350           # Memory budget target
+
+# Logging
+export NEXUS_LOG_LEVEL=INFO              # DEBUG, INFO, WARNING, ERROR
+export NEXUS_LOG_FORMAT=json             # text or json (json for production)
+
+# Storage
+export NEXUS_STORAGE_DIR=.nexus          # Where indexes are stored
+
+# Freshness
+export NEXUS_AUTO_WATCH=true             # Debounced file watcher starts after index()
+export NEXUS_STALENESS_CHECK_INTERVAL=15 # Seconds between status()/search() staleness checks
+
+# Security and observability
+export NEXUS_PERMISSION_LEVEL=full       # full or read (read allows query-only tools)
+export NEXUS_AUDIT_ENABLED=true          # Audit log with correlation IDs
+export NEXUS_RATE_LIMIT_ENABLED=false    # Per-tool token-bucket rate limiting
+```
+
+See [CONFIGURATION.md](CONFIGURATION.md) for every variable.
+
+### Embedding Models
+
+Nexus-MCP runs one embedding model at a time. Only registered model names are accepted; custom model names raise a `ConfigurationError`. `jina-code` was removed in 3.0.0: use `bge-small-en` and re-index.
+
+| Model | HuggingFace ID | Dims | Code-specific? | Notes |
+|-------|---------------|------|:-:|---|
+| `bge-small-en` (default) | `Xenova/bge-small-en-v1.5` | 384 | No | int8 ONNX file, 32 MB download, ONNX Runtime on the CPU, no PyTorch |
+| `bge-small-en-torch` | `BAAI/bge-small-en-v1.5` | 384 | No | fp32 weights on PyTorch, on a GPU (CUDA or Apple MPS) when present, else the CPU. Needs `pip install 'nexus-mcp-ci[torch]'`. About 2 times faster than the default on Apple Silicon |
+
+The two models give slightly different vectors, so a switch rebuilds the index. The device
+setting `NEXUS_EMBEDDING_DEVICE` applies to the PyTorch model only. See [ADR-029](adr/ADR-029-cpu-only-onnx-embeddings.md).
+
+## Best Practices
+
+### Indexing
+
+1. **Index from the project root** — Point `index` at the top-level directory, not a subdirectory. This ensures .gitignore is respected and relative paths are meaningful.
+
+2. **Use multi-folder indexing for monorepos** — For projects with multiple source roots (e.g., `src/`, `lib/`, `plugins/`), pass them as comma-separated paths in a single `index` call. Each folder is processed sequentially to keep RAM usage low.
+
+3. **Let incremental reindex handle changes** — After the first full index, subsequent `index` calls only process changed files. No need to clear and re-index.
+
+4. **Check status after indexing** — Use `status` to verify chunk counts and graph stats look reasonable.
+
+### Searching
+
+1. **Start with hybrid mode** — The default `hybrid` mode combines all three engines for the best results. Only switch to `vector` or `bm25` if you have a specific reason.
+
+2. **Use filters to narrow results** — The `language` and `symbol_type` filters are applied before search, making results more relevant and queries faster.
+
+
+### Memory
+
+1. **Tag everything** — Tags make recall much more effective. Use consistent tag conventions (e.g., "auth", "api", "bug").
+
+2. **Use TTL for ephemeral context** — Set `ttl="session"` or `ttl="day"` for temporary context that shouldn't persist.
+
+3. **Use memory types semantically** — "decision" for architectural choices, "note" for observations, "status" for current state.
+
+### Performance
+
+1. **Monitor memory** — Check `status()` memory stats periodically. Peak RSS should stay under 350MB for typical codebases.
+
+2. **Large codebases** — For codebases >10K files, consider increasing `NEXUS_MAX_WORKERS` for faster parallel parsing, or increasing `NEXUS_EMBEDDING_BATCH_SIZE` for faster embedding.
+
+3. **Search latency** — If search is slow, try `mode="vector"` (skips BM25 and graph) or reduce the `limit`.
+
+---
+
+# Section 6: Architecture
+
+# Architecture
+
+Nexus-MCP is a local Model Context Protocol (MCP) server that lets a coding agent read less code to find the right file. It combines vector search, full-text search, code graph analysis and an opt-in semantic memory in a single process. It is designed to run locally with a small memory footprint (see docs/MEMORY.md for measured numbers).
+
+Nexus-MCP consolidates two predecessor projects into a single server ([ADR-001](adr/ADR-001-single-mcp-consolidation.md)):
+- **CodeGrok MCP** (by rdondeti / Ravitez Dondeti, MIT license) — Contributed the symbol extraction pipeline, embedding service, parallel indexing, core data models, and memory retrieval system.
+- **code-graph-mcp** (by [entrepeneur4lyf](https://github.com/entrepeneur4lyf)) — Contributed the ast-grep structural parser, rustworkx graph engine, code complexity analysis, and relationship extraction.
+
+## System Overview
+
+8 tools: `index`, `status`, `search`, `find_symbol`, `graph`, `analyze`, `map`, `memory`. They were consolidated from an earlier 15 ([ADR-017](adr/ADR-017-tool-consolidation.md)). `explain` and `health` are no longer tools; their functions stay in `core_api.py`.
+
+```mermaid
+flowchart TB
+    Client["MCP Client (Claude Code / IDE)"]
+
+    subgraph Server["server.py — FastMCP"]
+        Tools["8 tools: index, status, search,\nfind_symbol, graph, analyze, map, memory"]
+        Guard["permission guard + rate limiter\n(security/permissions.py, security/rate_limiter.py)"]
+        Audit["@_audited → middleware/audit.py"]
+    end
+
+    Core["core_api.py\ntransport-agnostic core logic — thin server.py\nwrappers call these same importable functions"]
+
+    State["state.py\nglobal SessionState singleton, lazy-loaded engines"]
+
+    subgraph Indexing["Indexing Pipeline — indexing/pipeline.py (8 steps)"]
+        direction TB
+        Parse["parsing/\ntree-sitter (symbols, parallel) +\nast-grep (relationships, sequential) +\nfile_watcher (NEXUS_AUTO_WATCH)"]
+        Chunk["indexing/chunker.py\nsymbols → CodeChunks"]
+        Embed["indexing/embedding_service.py\nbge-small-en (int8 ONNX, CPU)"]
+        Parse --> Chunk --> Embed
+    end
+
+    LanceDB[("LanceDB\nchunks table")]
+
+    subgraph Engines["engines/"]
+        Vector["vector_engine.py\nvector search"]
+        BM25["bm25_engine.py\nLanceDB FTS"]
+        Graph["graph_engine.py\nrustworkx PyDiGraph"]
+        LiveGrep["live_grep.py\nrg/grep fallback"]
+        Fusion["fusion.py\nReciprocal Rank Fusion"]
+    end
+
+    Analysis["analysis/code_analyzer.py\ncomplexity, smells, deps"]
+    Memory[("memory/memory_store.py\nLanceDB memories table, TTL")]
+    Persistence[("persistence/store.py\nSQLite graph persistence")]
+    Formatting["formatting/\ntoken_budget.py + response_builder.py"]
+
+    Client -->|MCP stdio| Tools
+    Tools --> Guard --> Audit --> Core
+    Core --> State
+    State --> Indexing
+    State --> Engines
+    State --> Analysis
+    State --> Memory
+    Embed --> LanceDB
+    LanceDB --> Vector
+    LanceDB --> BM25
+    Vector --> Fusion
+    BM25 --> Fusion
+    Fusion --> LiveGrep
+    Graph -.snapshot/restore.-> Persistence
+    Core --> Formatting
+    Formatting --> Tools
+```
+
+## Key Components
+
+### Core API Layer (`core_api.py`)
+
+Transport-agnostic core logic. Every MCP tool in `server.py` is a thin wrapper: it applies the permission guard, rate limiter, and audit decorator, then calls a plain Python function in `core_api.py`. Any other process — including an in-process agent harness — can import `core_api` directly and call the same functions, with no subprocess, stdio, or MCP protocol overhead. `core_api.py` owns the module-level `_pipeline` reference and its lock.
+
+### Indexing Pipeline (`indexing/pipeline.py`)
+
+The 8-step pipeline transforms source code into searchable indexes:
+
+1. **Discover** — Walk directory tree, filter by extension/size/.gitignore
+2. **Parse symbols** — tree-sitter extracts functions, classes, methods (parallel)
+3. **Parse graph** — ast-grep extracts functions, classes and import relationships as `CONTAINS`/`IMPORTS` edges (sequential). It also records the callee names inside each function. After the last batch, `indexing/call_resolver.py` turns those names into `CALLS` edges, and adds `USES` edges from pytest tests to their fixtures. Python and JS/TS files also get a `<top-level>` node for the calls outside every function (ADR-019). No parser creates `INHERITS` edges yet. `indexing/boundary_resolver.py` adds `DEPENDS_ON` edges from the code that uses a route, an edge function or a SQL table to the code that provides it (ADR-026; `.sql` files give `CLASS` nodes, no chunks). `nexus-mcp-ci check` reads the stored graph to compare a git diff with the callers and the boundary users (ADR-025, ADR-026).
+4. **Transfer graph** — Populate rustworkx graph from ast-grep results
+5. **Chunk** — Convert symbols to CodeChunks with deterministic IDs
+6. **Embed** — generates vectors (384-dim bge-small-en, int8 ONNX file on ONNX Runtime, CPU only; the optional model `bge-small-en-torch` runs on PyTorch, on a GPU when present)
+7. **Store** — Write chunks to LanceDB, rebuild FTS index
+8. **Cleanup** — Unload embedding model, save metadata for incremental reindex
+
+Incremental reindexing uses mtime-based change detection: only new/modified files are re-processed. Corrupt indexes are auto-detected and rebuilt.
+
+### Search Engines
+
+**Vector Engine** (`engines/vector_engine.py`) — LanceDB-backed semantic search. Embeds queries at search time and performs flat cosine similarity search. Filters via SQL-escaped WHERE clauses.
+
+**BM25 Engine** (`engines/bm25_engine.py`) — LanceDB's native Tantivy full-text search. Reads from the same `chunks` table. Good for exact keyword matches.
+
+**Graph Engine** (`engines/graph_engine.py`) — rustworkx (Rust-backed) directed graph. Stores nodes (functions, classes) and edges. The engine supports `CALLS` traversal for callers, callees and transitive impact analysis. `CALLS` edges come from `indexing/call_resolver.py`, which rebuilds them after every index or reindex.
+
+**Fusion** (`engines/fusion.py`) — Reciprocal Rank Fusion combines results from the vector and BM25 engines with configurable weights (default: 0.5/0.3). Before fusion, results in test files move after results in source files unless the query asks for tests (`demote_test_files`).
+
+**Live Grep** (`engines/live_grep.py`) — Fallback using ripgrep (`rg`), falling back to standard `grep` if `rg` isn't installed. Covers unindexed or newly created files, and is used automatically when hybrid results are sparse.
+
+### Dual Parser Strategy
+
+**tree-sitter** — Fast, incremental parser for 25+ languages. Extracts symbol definitions (functions, classes, methods) with metadata (line numbers, docstrings, signatures). Runs in parallel via ThreadPool.
+
+**ast-grep** — Structural search tool that extracts the containment and import structure of each file (functions, classes, imports). It also records callee names per function (resolved later into `CALLS` edges). Inheritance extraction is planned. Runs sequentially to build a consistent graph.
+
+tree-sitter also records the call names inside each symbol. The chunker writes them into the chunk text (`Calls: ...`), so they help search. They do not become graph edges yet.
+
+### Memory Store (`memory/memory_store.py`)
+
+LanceDB-backed semantic memory with 11-column PyArrow schema. Supports:
+- TTL-based expiration (permanent, month, week, day, session)
+- Tag-based filtering with LIKE wildcards
+- Memory types: note, decision, conversation, status, preference, doc
+
+### State Management
+
+`state.py` holds a global singleton `SessionState` with references to all engines. Lazy-loaded: engines are `None` until `index` is called. Thread-safe shutdown with lock-protected `shutdown()` method that persists graph state.
+
+### Persistence
+
+- **LanceDB** — Disk-backed vectors and FTS via mmap (~20-50MB overhead)
+- **SQLite** (`persistence/store.py`) — Graph persistence for warm-start recovery
+- **JSON metadata** — File mtimes for incremental reindex detection
+
+### Auto-Watch and Staleness ([ADR-015](adr/ADR-015-auto-watch-and-staleness-detection.md))
+
+After `index()` finishes, `core_api._ensure_file_watcher` starts a debounced watchdog (`parsing/file_watcher.py`) for each indexed root (`NEXUS_AUTO_WATCH`, default on). A change triggers a background incremental reindex on a daemon thread. `status()` and `search()` also run a throttled mtime check (`NEXUS_STALENESS_CHECK_INTERVAL`, default 15 s). If files changed, the result carries `stale`/`staleness_warning` (or `warning`), the call still returns at once, and a background reindex starts.
+
+### Security ([ADR-012](adr/ADR-012-tool-permission-model.md), [ADR-014](adr/ADR-014-rate-limiting.md))
+
+- **Permissions** — `security/permissions.py` maps each tool to READ, MUTATE or WRITE. `NEXUS_PERMISSION_LEVEL=read` allows READ tools only. `memory` is action-aware: `search` is READ, `store` and `delete` are WRITE.
+- **Rate limiting** — `security/rate_limiter.py` is a per-tool token bucket. It is off by default (`NEXUS_RATE_LIMIT_ENABLED`).
+- **Audit** — `middleware/audit.py` logs each call with a correlation ID and redacts sensitive fields (`NEXUS_AUDIT_ENABLED`, default on).
+
+## Data Flow
+
+### Indexing
+```
+Source files → tree-sitter → Symbols → Chunker → CodeChunks
+                                                      ↓
+Source files → ast-grep → UniversalGraph → rustworkx   embed (ONNX, CPU)
+                                                      ↓
+                                              LanceDB (chunks table)
+```
+
+### Hybrid Search
+```
+Query → embed → Vector search (LanceDB)  ─┐
+Query →       → BM25 search (Tantivy)     ┴→ RRF Fusion → exact names first → Live Grep (fallback) → Results
+```
+
+## Memory Budget
+
+Measured: about 90MB idle and 270MB with the model loaded (docs/MEMORY.md). The footprint comes from:
+- ONNX Runtime runs the default model (int8 file, 32MB). The default install has no PyTorch
+- One ONNX call runs one chunk (`ONNX_MAX_BATCH = 1`): a call of 32 kept more than 1.3GB in the memory arena, and the int8 vector of a chunk then depends on the batch
+- LanceDB mmap (vectors stay on disk, ~20-50MB overhead)
+- Lazy model loading — embedding model loaded during indexing, unloaded after
+- The ONNX model runs on the CPU only. The PyTorch model uses a GPU when present (`NEXUS_EMBEDDING_DEVICE=auto`: CUDA, MPS, CPU) ([ADR-029](adr/ADR-029-cpu-only-onnx-embeddings.md))
+- One recommended model: bge-small-en (384d). `bge-small-en-torch` is the optional PyTorch variant
+
+## Thread Safety
+
+- Vector engine: RLock for write operations, concurrent reads allowed
+- Graph engine: RLock for all mutations
+- Pipeline: `core_api._pipeline_lock` is held for the whole of `index()`. A background reindex does a non-blocking acquire and skips when the pipeline is busy
+- State shutdown: Lock-protected to prevent double-shutdown on signal + finally
+
+## Configuration
+
+All settings are in `config.py` with NEXUS_ env prefix. See [CONFIGURATION.md](CONFIGURATION.md) for the full table.
+
+## Technology Choices
+
+This table was in the README before 2026-11-08.
+
+| Layer | Technology | Why |
+|-------|-----------|-----|
+| **Vector store** | LanceDB | mmap, disk-backed: about 20–50 MB overhead against the in-memory model of ChromaDB. Native Tantivy FTS gives one store for vectors and BM25. ([ADR-002](adr/ADR-002-lancedb-over-chromadb.md)) |
+| **Embeddings** | bge-small-en | 384 dimensions, int8 ONNX file, CPU only, no `trust_remote_code`. Lazy load and unload keep RAM flat after indexing. ([ADR-004](adr/ADR-004-bge-small-default-model.md), [ADR-029](adr/ADR-029-cpu-only-onnx-embeddings.md)) |
+| **Graph engine** | rustworkx PyDiGraph | Rust-backed, O(1) node lookup, PageRank and centrality. Thread-safe with an RLock. ([ADR-006](adr/ADR-006-rustworkx-graph-engine.md)) |
+| **Symbol parser** | tree-sitter | 25+ languages, AST-level symbol extraction, parallel through a thread pool. ([ADR-005](adr/ADR-005-dual-parser-strategy.md)) |
+| **Graph parser** | ast-grep | Containment and import edges; call edges are resolved after the last batch ([ADR-019](adr/ADR-019-call-edge-resolution.md)). Runs in sequence for graph consistency. |
+| **Chunking** | Symbol-based | One chunk per function or class. Deterministic SHA256 IDs prevent duplicate inserts. ([ADR-008](adr/ADR-008-code-chunk-strategy.md)) |
+| **Persistence** | SQLite + LanceDB | Graph in SQLite (warm start), vectors and FTS in LanceDB, mtimes in JSON. |
+| **MCP framework** | FastMCP | stdio transport, tool registration and schema generation. |
+
+---
+
+# Section 7: Developer Guide
+
+# Developer Guide
+
+## Development Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/jaggernaut007/nexus-mcp-ci.git
+cd nexus-mcp-ci
+
+# Create virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install with dev dependencies
+pip install -e ".[dev]"
+
+
+# Verify installation
+pytest -v
+ruff check .
+nexus-mcp-ci --help
+```
+
+## Project Structure
+
+```
+Nexus-MCP/
+├── src/nexus_mcp/          # Source code (7,200+ lines)
+│   ├── server.py           # FastMCP server: 10 thin tool wrappers, entry point
+│   ├── core_api.py         # Tool logic + input validation, importable without MCP
+│   ├── config.py           # Settings with NEXUS_ env prefix
+│   ├── state.py            # Session state singleton
+│   ├── core/               # Data models, interfaces, exceptions
+│   ├── parsing/            # tree-sitter + ast-grep parsers
+│   ├── engines/            # Vector, BM25, graph, fusion
+│   ├── analysis/           # Code complexity and quality analysis
+│   ├── memory/             # Semantic memory store
+│   ├── indexing/           # Pipeline, embedding service, chunker
+│   ├── formatting/         # Token budget, response builder
+│   ├── persistence/        # SQLite graph persistence
+│   ├── security/           # Permission categories, rate limiter
+│   └── middleware/         # Audit logging
+├── tests/                  # 843 tests
+├── benchmarks/             # Token-efficiency benchmark harness (ADR-018)
+├── self_test/              # End-to-end demo of all 10 tools
+├── plugin/                 # Claude Code plugin: MCP registration + routing skill
+├── docs/                   # Architecture, ADRs, research notes
+│   ├── adr/                # 18 Architecture Decision Records
+│   └── research/           # Research notes on libraries
+├── pyproject.toml          # Build config, dependencies
+├── AGENTS.md               # Source of truth for agent harnesses
+├── CLAUDE.md               # Claude Code context
+├── PROGRESS.md             # Phase tracking
+└── LICENSE                 # MIT
+```
+
+## Running Tests
+
+```bash
+# Full suite (843 tests)
+pytest -v
+
+# Skip slow performance benchmarks (this is what CI runs)
+pytest -v -m "not slow"
+
+# Run specific test file
+pytest tests/test_security.py -v
+
+# Run with coverage (if pytest-cov installed)
+pytest --cov=nexus_mcp --cov-report=term-missing
+```
+
+### Test Categories
+
+| File | Tests | Purpose |
+|------|-------|---------|
+| `test_tools_basic.py` | 28 | Core tools (index, search, status), background reindex |
+| `test_graph_tools.py` | 17 | `find_symbol` and `graph` (callers/callees direction) |
+| `test_analyze_tool.py` | 6 | `analyze` tool |
+| `test_impact_tool.py` | 6 | `graph(transitive=True)` change-impact analysis |
+| `test_explain_tool.py` | 5 | `explain` tool with verbosity levels |
+| `test_hybrid_search.py` | 8 | Hybrid search, fusion |
+| `test_live_grep.py` | 4 | rg/grep fallback |
+| `test_permissions.py` | 20 | READ/MUTATE/WRITE categories, action-aware `memory` |
+| `test_rate_limiter.py` | 11 | Token-bucket rate limiter |
+| `test_audit.py` | 10 | Audit logging and field redaction |
+| `test_security.py` | 19 | Input validation, SQL injection, path traversal |
+| `test_e2e.py` | 8 | End-to-end lifecycle, corrupt index recovery |
+| `test_performance.py` | 4 | Performance benchmarks (marked slow) |
+| `test_memory_usage.py` | 5 | RSS monitoring and memory stability |
+| `test_memory_store.py` | 22 | Memory store CRUD, TTL, tags |
+| `test_vector_engine.py` | 20 | LanceDB vector engine CRUD |
+| `test_bm25_engine.py` | 19 | LanceDB full-text search |
+| `test_pipeline.py` | 27 | Indexing pipeline, incremental reindex, staleness |
+| `test_chunker.py` | 22 | Symbol-to-chunk conversion |
+| `test_bench_*.py` | 128 | Benchmark harness (`benchmarks/`) |
+| ... | ... | Run `pytest --collect-only -q` for the full list |
+
+### Test Conventions
+
+- **Naming:** `test_{function}_{scenario}`
+- **Fixtures:** Shared setup in `tests/conftest.py` (`mini_codebase`, `mini_codebase_with_calls`, `_setup_indexed`, `_call_tool`)
+- **No mocking of core models** (Symbol, ParsedFile, etc.)
+- **Both happy path and error cases** required
+- **Fast:** Each test <5s, full suite <30s
+- **File system tests** use `tmp_path` fixture
+
+## Linting
+
+```bash
+# Check for issues
+ruff check .
+
+# Auto-fix
+ruff check --fix .
+
+# Configuration in pyproject.toml: E, F, W, I rules, 100 char line length
+```
+
+## Adding a New MCP Tool
+
+Each tool has two parts. The logic lives in `core_api.py`, so other processes can import it without MCP. The MCP wrapper in `server.py` adds the permission guard, rate limiter and audit log.
+
+1. Add the logic as a plain function in `core_api.py`:
+   ```python
+   def my_tool(param: str) -> dict[str, Any]:
+       """Tool description."""
+       # Validate input
+       err = validate_query(param)
+       if err:
+           return err
+
+       # Require indexing if needed
+       state, err = require_indexed()
+       if err:
+           return err
+
+       # Tool logic here
+       return {"result": "..."}
+   ```
+
+2. Add input validation if the tool accepts user input. Use `validate_path`, `validate_symbol_name` or `validate_query`, or add a new `validate_*` helper in `core_api.py`.
+
+3. Add a thin wrapper inside `create_server()` in `server.py`:
+   ```python
+   @mcp.tool()
+   @_audited
+   def my_tool(
+       param: Annotated[str, "What this parameter does"],
+   ) -> dict[str, Any]:
+       """Use when ... (one routing-oriented sentence for MCP clients)."""
+       guard_err = _guard("my_tool")
+       if guard_err:
+           return guard_err
+       return core_api.my_tool(param)
+   ```
+
+4. Register the tool in `TOOL_PERMISSIONS` in `security/permissions.py`.
+
+5. Write tests in a new `tests/test_my_tool.py` or add to an existing file.
+
+6. Update the tool table in `README.md`, the tool reference in `docs/USAGE_GUIDE.md`, `llms.txt` and `plugin/skills/nexus-mcp/SKILL.md`. Regenerate `llms-full.txt` with `python scripts/build_llms_full.py`.
+
+7. Update the tool count in `CLAUDE.md` and `AGENTS.md`.
+
+Keep the tool surface small. [ADR-017](adr/ADR-017-tool-consolidation.md) explains why the project merged 15 tools into 10. Prefer a new `action` or `detail` parameter on an existing tool to a new tool.
+
+## Adding a New Engine
+
+1. Create `engines/my_engine.py` implementing the `IEngine` interface (or a custom interface).
+
+2. Wire it into `IndexingPipeline.__init__()` in `pipeline.py`.
+
+3. Expose it via `SessionState` in `state.py` (add property + setter).
+
+4. Wire it into `core_api.py` in the `index` function (store reference on state).
+
+5. Write tests in `tests/test_my_engine.py`.
+
+## Architecture Decision Records
+
+All significant design decisions are documented in `docs/adr/`. When making a key decision:
+
+1. Copy `docs/adr/ADR-000-template.md`
+2. Number it sequentially (the next free number is ADR-026)
+3. Document: Context, Decision, Alternatives Considered, Consequences
+4. Add a reference to `CLAUDE.md` under "Key Decisions"
+
+## Key Design Patterns
+
+### Singleton State
+`state.py` uses a module-level singleton. Always access via `get_state()`. Reset with `reset_state()` in tests.
+
+### Lazy Loading
+Engines are `None` until indexing runs. The embedding model is loaded during indexing and unloaded afterward to free RAM.
+
+### Defensive Validation
+All tool inputs are validated at entry (null bytes, length limits, path traversal). SQL filter values are escaped. This happens in `core_api.py` (the `validate_*` helpers) before any business logic.
+
+### Graceful Degradation
+If BM25 fails, hybrid search continues with remaining engines. Each engine failure is logged but doesn't crash the server.
+
+## Debugging
+
+### Enable Debug Logging
+```bash
+NEXUS_LOG_LEVEL=DEBUG nexus-mcp-ci
+```
+
+### JSON Logging (for structured log analysis)
+```bash
+NEXUS_LOG_FORMAT=json nexus-mcp-ci
+```
+
+### Check Index Health
+Use the `status` tool to verify:
+- `indexed: true` — Codebase has been indexed
+- `vector_chunks > 0` — Vector store has data
+- `bm25_fts_ready: true` — Full-text search index built
+- `graph.total_nodes > 0` — Graph has structure
+- `memory.peak_rss_mb < 350` — Within memory budget
+
+## Code Provenance
+
+Nexus-MCP was built by consolidating two earlier projects. Each source file that was ported retains a "Ported from" line in its module docstring documenting its origin.
+
+- **CodeGrok MCP** — Original author: rdondeti (Ravitez Dondeti). Licensed under MIT.
+- **code-graph-mcp** — Original author: [entrepeneur4lyf](https://github.com/entrepeneur4lyf).
+
+| Component | Origin | Files |
+|-----------|--------|-------|
+| Core models (Symbol, ParsedFile, Memory) | CodeGrok MCP | `core/models.py`, `core/interfaces.py`, `core/exceptions.py` |
+| tree-sitter parser | CodeGrok MCP | `parsing/treesitter_parser.py` |
+| Embedding service (ONNX) | CodeGrok MCP | `indexing/embedding_service.py` |
+| Parallel indexer | CodeGrok MCP | `indexing/parallel_indexer.py` |
+| Graph models (UniversalNode) | code-graph-mcp | `core/graph_models.py` |
+| ast-grep parser | code-graph-mcp | `parsing/astgrep_parser.py` |
+| Graph engine (rustworkx) | code-graph-mcp | `engines/graph_engine.py` |
+| Code analyzer | code-graph-mcp | `analysis/code_analyzer.py` |
+| File watcher | code-graph-mcp | `parsing/file_watcher.py` |
+| Language registry | Both (merged) | `parsing/language_registry.py` |
+
+Everything else (vector engine, BM25, fusion, memory store, pipeline, formatting, persistence, server, all hardening) was written fresh for Nexus-MCP.
+
+## Release Process
+
+1. Update version in `pyproject.toml`
+   (the CI workflow `.github/workflows/publish.yml` builds and publishes to PyPI)
+2. Run full test suite: `pytest -v`
+3. Run linter: `ruff check .`
+4. Run Snyk scan
+5. Build: `python -m build`
+6. Test install: `pip install dist/nexus_mcp_ci-*.whl` in a clean venv
+7. Verify: `nexus-mcp-ci` starts and `status` works
+8. Update `CHANGELOG.md`, and regenerate `llms-full.txt` (`python scripts/build_llms_full.py`)

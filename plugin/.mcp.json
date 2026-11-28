@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "nexus-mcp-ci==3.0.0"
+      ]
+    }
+  }
+}

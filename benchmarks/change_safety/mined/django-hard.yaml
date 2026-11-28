@@ -1,0 +1,613 @@
+tasks:
+- id: django-e20c9eb6
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 5a7f3213ae4a2dc5e962ae1fcdedc6e6ab68dfcd
+  commit: e20c9eb60ab9d1c84b19672def918097c943edd8
+  subject: 'Fixed #27654 -- Propagated alters_data attribute to callables overridden in subclasses.'
+  prompt: Django templates do not call a method that has `alters_data = True`. When a subclass overrides
+    such a method (for example a custom `save()` or `delete()` on a model, a queryset, a related manager
+    or a model form), the override loses the flag, and a template can call it. Add a mixin class `AltersData`
+    in `django.db.models.utils`. When a subclass of it is defined, each callable that overrides an inherited
+    method with `alters_data = True` also gets `alters_data = True`, unless the override sets `alters_data`
+    itself. A non-callable attribute that replaces such a method does not change. Apply the mixin to the
+    Django classes that have `alters_data` methods.
+  test_command: python tests/runtests.py --parallel 1 template_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: &id001
+    PYTHONPATH: '{project}'
+  acceptance:
+  - tests/template_tests/test_callables.py
+  context:
+    must_edit:
+    - django/contrib/contenttypes/fields.py
+    - django/db/models/base.py
+    - django/db/models/fields/files.py
+    - django/db/models/fields/related_descriptors.py
+    - django/db/models/query.py
+    - django/db/models/utils.py
+    - django/forms/models.py
+    must_see:
+    - django/contrib/admin/checks.py
+    - django/contrib/contenttypes/forms.py
+    - django/db/models/manager.py
+    - tests/admin_views/admin.py
+    - tests/forms_tests/widget_tests/test_clearablefileinput.py
+    - tests/generic_relations/tests.py
+    - tests/generic_relations_regress/tests.py
+    - tests/many_to_many/tests.py
+    - tests/many_to_one_null/tests.py
+    - tests/model_formsets/tests.py
+    - tests/model_formsets_regress/tests.py
+    - tests/modeladmin/test_checks.py
+    - tests/prefetch_related/tests.py
+    - tests/template_tests/test_callables.py
+    acceptable: []
+  sites: []
+  needs_names:
+  - AltersData
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/utils.py
+  prompt_reviewed: true
+- id: django-59bea9ef
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 321ecb40f4da842926e1bc07e11df4aabe53ca4b
+  commit: 59bea9efd2768102fc9d3aedda469502c218e9b7
+  subject: 'Fixed #28477 -- Stripped unused annotations on aggregation.'
+  prompt: 'When an aggregation such as `.count()` or `.aggregate()` runs on a queryset with annotations
+    or aliases that the aggregation does not refer to, Django still puts them in the SQL and often wraps
+    the query in a subquery. Strip the unused annotations. Expected SQL: `Book.objects.alias(n=Count("authors")).count()`
+    and `Book.objects.annotate(x=Lower("name")).count()` use one SELECT and do not contain the annotation
+    name. `Book.objects.annotate(n=Count("authors")).count()` still needs the subquery (the aggregate
+    changes the grouping) but does not select `n`. An annotation that the aggregate refers to, as in `annotate(n=Count("authors")).aggregate(Avg("n"))`,
+    is kept. Also do not wrap the query in a subquery when there are no aggregate annotations to push
+    down.'
+  test_command: python tests/runtests.py --parallel 1 aggregation
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/aggregation/tests.py
+  context:
+    must_edit:
+    - django/db/models/expressions.py
+    - django/db/models/query_utils.py
+    - django/db/models/sql/query.py
+    - django/db/models/sql/where.py
+    must_see:
+    - tests/aggregation/tests.py
+    acceptable: []
+  sites: []
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 3
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/sql/query.py
+  prompt_reviewed: true
+- id: django-1ec3f096
+  language: python
+  kind: mined
+  repo: django
+  base_commit: d02a9f0cee84e3d23f676bdf2ab6aadbf4a5bfe8
+  commit: 1ec3f0961fedbe01f174b78ef2805a9d4f3844b1
+  subject: 'Fixed #26029 -- Allowed configuring custom file storage backends.'
+  prompt: 'Allow configuring several custom file storage backends with a new setting `STORAGES`, a dict
+    of aliases (default `{}`). Each alias maps to a dict with a `BACKEND` import path and optional `OPTIONS`
+    keyword arguments. Add a `StorageHandler` class and a module-level `storages` instance, both importable
+    from `django.core.files.storage`, together with a new `InvalidStorageError` (a subclass of `ImproperlyConfigured`).
+    `storages[alias]` returns the same instance on each access. `StorageHandler(backends=None)` reads
+    `settings.STORAGES` when no backends are given; its `backends` attribute is that dict. An unknown
+    alias raises InvalidStorageError "Could not find config for ''<alias>'' in settings.STORAGES." A backend
+    that cannot be imported raises InvalidStorageError "Could not find backend ''<path>'': <import error>".
+    A change of the `STORAGES` setting in tests must reset the handler.'
+  test_command: python tests/runtests.py --parallel 1 file_storage
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/file_storage/tests.py
+  context:
+    must_edit:
+    - django/conf/global_settings.py
+    - django/core/files/storage/__init__.py
+    - django/core/files/storage/handler.py
+    - django/test/signals.py
+    must_see:
+    - tests/file_storage/tests.py
+    acceptable: []
+  sites: []
+  needs_names:
+  - InvalidStorageError
+  - StorageHandler
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/core/files/storage/handler.py
+  prompt_reviewed: true
+- id: django-b119f432
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 23c87874397a22ca80c0d6fa8648fb58ee3ab28a
+  commit: b119f4329c2a4878f1c72f4d25d193d080792f62
+  subject: 'Refs #29708 -- Removed PickleSerializer per deprecation timeline.'
+  prompt: The deprecation period of `PickleSerializer` has ended. Remove `django.contrib.sessions.serializers.PickleSerializer`
+    and `django.core.serializers.base.PickleSerializer`, with the code that exists only for them. Leave
+    no code that still refers to `PickleSerializer`.
+  test_command: python tests/runtests.py --parallel 1 defer_regress serializers
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/defer_regress/tests.py
+  - tests/serializers/tests.py
+  context:
+    must_edit:
+    - django/contrib/sessions/serializers.py
+    - django/core/serializers/base.py
+    must_see:
+    - tests/defer_regress/tests.py
+    - tests/serializers/tests.py
+    acceptable: []
+  sites:
+  - file: django/contrib/sessions/serializers.py
+    stale:
+    - \bPickleSerializer\b
+  - file: django/core/serializers/base.py
+    stale:
+    - \bPickleSerializer\b
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 0
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/core/serializers/base.py
+  prompt_reviewed: true
+- id: django-85ac3359
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 1eb94bc8dab46dfa117d21ef4f3b52aebb593615
+  commit: 85ac33591c393f1480d4f23b4daff40119cb6410
+  subject: Fixed CVE-2023-24580 -- Prevented DoS with too many uploaded files.
+  prompt: 'Security fix (denial of service): a multipart request with very many file parts can open too
+    many files or use too much memory. Limit the number of file parts that Django parses. Add a setting
+    `DATA_UPLOAD_MAX_NUMBER_FILES`, default 100; `None` turns off the check. When a request has more file
+    parts than the limit, raise a new exception `django.core.exceptions.TooManyFilesSent`, a subclass
+    of `SuspiciousOperation`, with the message "The number of files exceeded settings.DATA_UPLOAD_MAX_NUMBER_FILES."
+    Handle it like the existing `TooManyFieldsSent`: it gives a 400 response, and a later access to `request.POST`
+    or `request.FILES` does not parse the body again.'
+  test_command: python tests/runtests.py --parallel 1 handlers requests_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/handlers/test_exception.py
+  - tests/requests_tests/test_data_upload_settings.py
+  context:
+    must_edit:
+    - django/conf/global_settings.py
+    - django/core/exceptions.py
+    - django/core/handlers/exception.py
+    - django/http/multipartparser.py
+    - django/http/request.py
+    must_see:
+    - tests/handlers/test_exception.py
+    - tests/requests_tests/test_data_upload_settings.py
+    acceptable: []
+  sites: []
+  needs_names:
+  - TooManyFilesSent
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/http/multipartparser.py
+  prompt_reviewed: true
+- id: django-2584783f
+  language: python
+  kind: mined
+  repo: django
+  base_commit: eed096574fea5c9d82d0dc5952ad439dfde13718
+  commit: 2584783f46922bcb456ceb9700a3726314df65d3
+  subject: 'Refs #9602 -- Moved AlreadyRegistered/NotRegistered exceptions to django.contrib.admin.exceptions.'
+  prompt: Move the `AlreadyRegistered` and `NotRegistered` admin exceptions from `django.contrib.admin.sites`
+    to the existing module `django.contrib.admin.exceptions`, next to the exceptions it already has. Update all
+    Django code that raises or catches them to import them from that module. The old import path `django.contrib.admin.sites.AlreadyRegistered`
+    (and `NotRegistered`) must still work.
+  test_command: python tests/runtests.py --parallel 1 admin_registration admin_views
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/admin_registration/tests.py
+  - tests/admin_views/test_autocomplete_view.py
+  context:
+    must_edit:
+    - django/contrib/admin/checks.py
+    - django/contrib/admin/exceptions.py
+    - django/contrib/admin/filters.py
+    - django/contrib/admin/options.py
+    - django/contrib/admin/sites.py
+    - django/contrib/admin/views/autocomplete.py
+    must_see:
+    - django/utils/module_loading.py
+    - tests/admin_autodiscover/tests.py
+    - tests/admin_registration/tests.py
+    - tests/admin_views/test_autocomplete_view.py
+    acceptable: []
+  sites: []
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 357
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/contrib/admin/exceptions.py
+  prompt_reviewed: true
+- id: django-2b582387
+  language: python
+  kind: mined
+  repo: django
+  base_commit: f46a6b2816819ed12d4d0150c99d66920070ca15
+  commit: 2b582387d51c44fa928351ca55f05fc8b8d2986e
+  subject: 'Fixed #34760 -- Dropped support for SQLite < 3.27.'
+  prompt: Drop support for SQLite older than 3.27. The version check of the SQLite backend must raise
+    `NotSupportedError` with the message "SQLite 3.27 or later is required (found X.Y)." (for example
+    "found 3.26"). Remove the feature flags, version checks and code paths that exist only for SQLite
+    versions older than 3.27, in the SQLite backend and in the backends that build on it.
+  test_command: python tests/runtests.py --parallel 1 backends migrations schema
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/backends/sqlite/tests.py
+  - tests/migrations/test_operations.py
+  - tests/schema/tests.py
+  context:
+    must_edit:
+    - django/contrib/gis/db/backends/spatialite/schema.py
+    - django/db/backends/base/features.py
+    - django/db/backends/sqlite3/base.py
+    - django/db/backends/sqlite3/features.py
+    - django/db/backends/sqlite3/schema.py
+    must_see:
+    - django/db/backends/base/schema.py
+    - django/db/backends/oracle/schema.py
+    - django/db/migrations/operations/fields.py
+    - django/db/migrations/operations/models.py
+    - django/db/migrations/state.py
+    - tests/backends/sqlite/tests.py
+    - tests/migrations/test_operations.py
+    - tests/migrations/test_state.py
+    - tests/schema/tests.py
+    acceptable: []
+  sites:
+  - file: django/db/backends/base/features.py
+    stale:
+    - \bsupports_atomic_references_rename\b
+  - file: django/db/backends/sqlite3/base.py
+    stale:
+    - \bsupports_atomic_references_rename\b
+  - file: django/db/backends/sqlite3/features.py
+    stale:
+    - \bsupports_atomic_references_rename\b
+  - file: django/db/backends/sqlite3/schema.py
+    stale:
+    - \bsupports_atomic_references_rename\b
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/backends/sqlite3/schema.py
+  prompt_reviewed: true
+- id: django-cac94dd8
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 190874eadd0c6dcaae0c244cc47e838cf0faf24d
+  commit: cac94dd8aa2fb49cd2e06b5b37cf039257284bb0
+  subject: 'Fixed #33651 -- Added support for prefetching GenericForeignKey.'
+  prompt: 'Add support for prefetching a `GenericForeignKey` with a different queryset for each content
+    type. Add `GenericPrefetch(lookup, querysets=None, to_attr=None)` in a new module `django.contrib.contenttypes.prefetch`,
+    a subclass of `Prefetch`. Each queryset applies to the objects of its model. A raw, `values()` or
+    `values_list()` queryset raises `ValueError("Prefetch querysets cannot use raw(), values(), and values_list().")`.
+    Two querysets for one content type raise `ValueError("Only one queryset is allowed for each content
+    type.")`. To support this, replace the prefetch API with a list of querysets: add `get_prefetch_querysets(instances,
+    querysets=None)` to every related manager and descriptor, and `Prefetch.get_current_querysets(level)`.
+    For a non-generic relation, a `querysets` list with more than one item raises `ValueError("querysets
+    argument of get_prefetch_querysets() should have a length of 1.")`. Deprecate the old methods with
+    `RemovedInDjango60Warning`: `get_prefetch_queryset()` warns "get_prefetch_queryset() is deprecated.
+    Use get_prefetch_querysets() instead." and `Prefetch.get_current_queryset()` warns "Prefetch.get_current_queryset()
+    is deprecated. Use get_current_querysets() instead." `prefetch_related_objects()` must use the new
+    methods, with a fallback to `get_prefetch_queryset()` for third-party descriptors.'
+  test_command: python tests/runtests.py --parallel 1 contenttypes_tests generic_relations many_to_many
+    many_to_one one_to_one prefetch_related
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/contenttypes_tests/test_fields.py
+  - tests/contenttypes_tests/test_models.py
+  - tests/generic_relations/tests.py
+  - tests/many_to_many/tests.py
+  - tests/many_to_one/tests.py
+  - tests/one_to_one/tests.py
+  - tests/prefetch_related/tests.py
+  context:
+    must_edit:
+    - django/contrib/contenttypes/fields.py
+    - django/contrib/contenttypes/prefetch.py
+    - django/db/models/fields/related_descriptors.py
+    - django/db/models/query.py
+    must_see:
+    - tests/auth_tests/test_forms.py
+    - tests/auth_tests/test_views.py
+    - tests/contenttypes_tests/test_fields.py
+    - tests/contenttypes_tests/test_models.py
+    - tests/generic_relations/tests.py
+    - tests/mail/tests.py
+    - tests/many_to_many/tests.py
+    - tests/many_to_one/tests.py
+    - tests/one_to_one/tests.py
+    - tests/prefetch_related/tests.py
+    acceptable: []
+  sites: []
+  needs_names:
+  - GenericPrefetch
+  - get_prefetch_querysets
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 13
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/query.py
+  prompt_reviewed: true
+- id: django-2abf417c
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 00e187961059a0e77403151d2bb38c217101d5af
+  commit: 2abf417c815c20f41c0868d6f66520b32347106e
+  subject: 'Refs #27236 -- Removed Meta.index_together per deprecation timeline.'
+  prompt: 'The model `Meta.index_together` option was deprecated in favour of `Meta.indexes`, and the
+    deprecation period has ended. Remove support for `Meta.index_together` and remove the code that exists
+    only to support it: in the model options and checks, the migration autodetector, the migration operations
+    and project state, and the schema editors. Keep the `AlterIndexTogether` migration operation, because
+    old migrations still use it. Leave no code that still refers to the removed index_together support.'
+  test_command: python tests/runtests.py --parallel 1 indexes invalid_models_tests migrations schema
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/indexes/tests.py
+  - tests/invalid_models_tests/test_models.py
+  - tests/migrations/test_autodetector.py
+  - tests/migrations/test_base.py
+  - tests/migrations/test_operations.py
+  - tests/migrations/test_optimizer.py
+  - tests/migrations/test_state.py
+  - tests/schema/tests.py
+  context:
+    must_edit:
+    - django/db/backends/base/schema.py
+    - django/db/backends/sqlite3/schema.py
+    - django/db/migrations/autodetector.py
+    - django/db/migrations/operations/models.py
+    - django/db/migrations/state.py
+    - django/db/models/base.py
+    - django/db/models/options.py
+    must_see:
+    - tests/indexes/tests.py
+    - tests/invalid_models_tests/test_models.py
+    - tests/migrations/test_autodetector.py
+    - tests/migrations/test_base.py
+    - tests/migrations/test_operations.py
+    - tests/migrations/test_optimizer.py
+    - tests/migrations/test_state.py
+    - tests/schema/tests.py
+    acceptable: []
+  sites:
+  - file: django/db/migrations/autodetector.py
+    stale:
+    - \bgenerate_altered_index_together\b
+  - file: django/db/migrations/autodetector.py
+    stale:
+    - \bgenerate_removed_altered_index_together\b
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 0
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/migrations/autodetector.py
+  prompt_reviewed: true
+- id: django-e4d012ca
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 34b411762b50883d768d7b67e0a158ec39da8b09
+  commit: e4d012ca05b23445f422b0400d6dd7aa85743885
+  subject: 'Refs #29850 -- Added exclusion support to window frames.'
+  prompt: 'Add exclusion support to window frames (SQL `EXCLUDE ...`). Add an enum `WindowFrameExclusion`
+    with the members `CURRENT_ROW`, `GROUP`, `TIES` and `NO_OTHERS`, defined next to `RowRange` and exported
+    from `django.db.models`. `RowRange` and `ValueRange` take a new `exclusion` argument; the SQL then
+    ends with "EXCLUDE CURRENT ROW", "EXCLUDE GROUP", "EXCLUDE TIES" or "EXCLUDE NO OTHERS", and the repr
+    shows it too, for example `<RowRange: ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING EXCLUDE CURRENT ROW>`.
+    A value that is not a `WindowFrameExclusion` raises `TypeError("RowRange.exclusion must be a WindowFrameExclusion
+    instance.")` (with `ValueRange` for that class). Add a database feature flag `supports_frame_exclusion`:
+    False by default, True for SQLite, PostgreSQL and Oracle. On a backend without it, a frame with an
+    exclusion raises `NotSupportedError("This backend does not support window frame exclusions.")`.'
+  test_command: python tests/runtests.py --parallel 1 expressions_window
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/expressions_window/tests.py
+  context:
+    must_edit:
+    - django/db/backends/base/features.py
+    - django/db/backends/oracle/features.py
+    - django/db/backends/postgresql/features.py
+    - django/db/backends/sqlite3/features.py
+    - django/db/models/__init__.py
+    - django/db/models/expressions.py
+    must_see:
+    - tests/expressions_window/tests.py
+    acceptable: []
+  sites: []
+  needs_names:
+  - NO_OTHERS
+  - TIES
+  - WindowFrameExclusion
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/expressions.py
+  prompt_reviewed: true
+- id: django-b9838c65
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 15fff62d5d8f28b6b61d63341535c9aafc64c865
+  commit: b9838c65ec2fee36c1fd0d46494ba44da27a9b34
+  subject: 'Fixed #35405 -- Converted get_cache_name into a cached property in FieldCacheMixin.'
+  prompt: '`FieldCacheMixin.get_cache_name()` is called very often by related fields, but its value never
+    changes. Replace it with a cached property `cache_name` on `FieldCacheMixin`, and use `cache_name`
+    in all Django code. Deprecate `get_cache_name()`: a subclass that still overrides only `get_cache_name()`
+    keeps working, but the first read of its `cache_name` emits `RemovedInDjango60Warning` with the message
+    "Override <ClassQualname>.cache_name instead of get_cache_name()." `FieldCacheMixin().get_cache_name()`
+    still raises `NotImplementedError`.'
+  test_command: python tests/runtests.py --parallel 1 model_fields
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/model_fields/test_mixins.py
+  context:
+    must_edit:
+    - django/contrib/contenttypes/fields.py
+    - django/db/models/fields/mixins.py
+    - django/db/models/fields/related.py
+    - django/db/models/fields/related_descriptors.py
+    - django/db/models/fields/reverse_related.py
+    must_see:
+    - django/contrib/staticfiles/storage.py
+    - django/db/models/base.py
+    - django/db/models/query.py
+    - django/templatetags/cache.py
+    - tests/model_fields/test_mixins.py
+    acceptable: []
+  sites:
+  - file: django/contrib/contenttypes/fields.py
+    stale:
+    - \bget_cache_name\b
+  - file: django/db/models/fields/related.py
+    stale:
+    - \bget_cache_name\b
+  - file: django/db/models/fields/related_descriptors.py
+    stale:
+    - \bget_cache_name\b
+  - file: django/db/models/fields/reverse_related.py
+    stale:
+    - \bget_cache_name\b
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 7
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/fields/mixins.py
+  prompt_reviewed: true
+- id: django-0a0f9b4a
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 9a3f86e96009c1137b286f6d579b9d812a0dee69
+  commit: 0a0f9b4acce5534c1e1da145f80856f5e6b78768
+  subject: 'Refs #16055 -- Removed get_joining_columns()/get_reverse_joining_columns() methods per deprecation
+    timeline.'
+  prompt: The deprecation period has ended for the `get_joining_columns()` method of `ForeignObject` and
+    `ForeignObjectRel`, and for `ForeignObject.get_reverse_joining_columns()`. Remove these methods. `django.db.models.sql.datastructures.Join`
+    must no longer fall back to `get_joining_columns()`; it uses `get_joining_fields()` only. Leave no
+    code that still calls the removed methods.
+  test_command: python tests/runtests.py --parallel 1 foreign_object
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/foreign_object/tests.py
+  context:
+    must_edit:
+    - django/db/models/fields/related.py
+    - django/db/models/fields/reverse_related.py
+    - django/db/models/sql/datastructures.py
+    must_see:
+    - tests/foreign_object/tests.py
+    acceptable: []
+  sites:
+  - file: django/db/models/fields/related.py
+    stale:
+    - \bget_joining_columns\b
+  - file: django/db/models/fields/reverse_related.py
+    stale:
+    - \bget_joining_columns\b
+  - file: django/db/models/sql/datastructures.py
+    stale:
+    - \bget_joining_columns\b
+  - file: django/db/models/fields/related.py
+    stale:
+    - \bget_reverse_joining_columns\b
+  - file: django/db/models/fields/reverse_related.py
+    stale:
+    - \bget_reverse_joining_columns\b
+  needs_names: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 0
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/sql/datastructures.py
+  prompt_reviewed: true

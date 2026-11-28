@@ -1,0 +1,585 @@
+{
+  "id": "20261123-234225-e597",
+  "created": "2026-11-23T23:42:25+00:00",
+  "source": {
+    "kind": "path",
+    "label": "flask",
+    "label_public": null,
+    "sha": null
+  },
+  "kept_index": false,
+  "env": {
+    "nexus_mcp_ci": "2.4.6",
+    "python": "3.12.13",
+    "os": "Darwin"
+  },
+  "tier": "quick",
+  "repo": {
+    "files": 85,
+    "chunks": 1632,
+    "size_band": "50-500 files",
+    "languages": [
+      "python"
+    ],
+    "index_seconds": 33.3
+  },
+  "questions": 30,
+  "seed": 7,
+  "summary": {
+    "grep": {
+      "questions": 30,
+      "hit_at_1": 0.2,
+      "hit_at_3": 0.433,
+      "median_tokens": 26720.5,
+      "median_ms": 145.4
+    },
+    "nexus": {
+      "questions": 30,
+      "hit_at_1": 0.933,
+      "hit_at_3": 0.933,
+      "median_tokens": 1393.5,
+      "median_ms": 17.2
+    }
+  },
+  "by_kind": {
+    "concept": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.4,
+        "hit_at_3": 0.7,
+        "median_tokens": 25536.5,
+        "median_ms": 280.9
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "median_tokens": 1423.0,
+        "median_ms": 17.4
+      }
+    },
+    "described": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.0,
+        "hit_at_3": 0.1,
+        "median_tokens": 27470.0,
+        "median_ms": 132.9
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 0.9,
+        "hit_at_3": 0.9,
+        "median_tokens": 1384.0,
+        "median_ms": 15.6
+      }
+    },
+    "lookup": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.2,
+        "hit_at_3": 0.5,
+        "median_tokens": 26588.0,
+        "median_ms": 77.3
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 0.9,
+        "hit_at_3": 0.9,
+        "median_tokens": 1288.5,
+        "median_ms": 22.2
+      }
+    }
+  },
+  "verdict": {
+    "label": "Strong fit",
+    "token_saving": 0.948,
+    "hit3_gain": 0.5,
+    "reasons": [
+      "Tokens to reach the right file: Nexus-MCP 1394, Grep and Read 26720 (95% fewer with Nexus-MCP).",
+      "Right file in the top 3: 93% against 43%."
+    ]
+  },
+  "results": [
+    {
+      "id": "concept-get_post",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 24829,
+        "ms": 212.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1016,
+        "ms": 108.4
+      }
+    },
+    {
+      "id": "concept-create_logger",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 31236,
+        "ms": 249.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1425,
+        "ms": 18.8
+      }
+    },
+    {
+      "id": "concept-Config.from_pyfile",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 3590,
+        "ms": 228.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1870,
+        "ms": 15.7
+      }
+    },
+    {
+      "id": "concept-SessionInterface.should_set_cookie",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 4029,
+        "ms": 333.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1504,
+        "ms": 15.9
+      }
+    },
+    {
+      "id": "concept-FormDataRoutingRedirect",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 36573,
+        "ms": 363.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1407,
+        "ms": 18.1
+      }
+    },
+    {
+      "id": "concept-App._find_error_handler",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 26244,
+        "ms": 287.6
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1421,
+        "ms": 15.6
+      }
+    },
+    {
+      "id": "concept-SecureCookieSessionInterface.get_signing_serializer",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 4011,
+        "ms": 271.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 978,
+        "ms": 17.7
+      }
+    },
+    {
+      "id": "concept-MethodView",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 2035,
+        "ms": 282.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1724,
+        "ms": 15.3
+      }
+    },
+    {
+      "id": "concept-App.inject_url_defaults",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 26528,
+        "ms": 322.3
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1819,
+        "ms": 17.9
+      }
+    },
+    {
+      "id": "concept-_path_is_ancestor",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 44282,
+        "ms": 279.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 886,
+        "ms": 17.1
+      }
+    },
+    {
+      "id": "described-App.template_test",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 27146,
+        "ms": 107.7
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 856,
+        "ms": 17.0
+      }
+    },
+    {
+      "id": "described-get_post",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 31288,
+        "ms": 79.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 983,
+        "ms": 17.7
+      }
+    },
+    {
+      "id": "described-create_logger",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 30550,
+        "ms": 113.9
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1173,
+        "ms": 15.0
+      }
+    },
+    {
+      "id": "described-Request.max_content_length",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 27794,
+        "ms": 208.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1211,
+        "ms": 17.3
+      }
+    },
+    {
+      "id": "described-Config.from_pyfile",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 26982,
+        "ms": 111.9
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1838,
+        "ms": 14.8
+      }
+    },
+    {
+      "id": "described-SessionInterface.should_set_cookie",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 31510,
+        "ms": 247.7
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1848,
+        "ms": 16.0
+      }
+    },
+    {
+      "id": "described-FormDataRoutingRedirect",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 26808,
+        "ms": 152.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1378,
+        "ms": 15.7
+      }
+    },
+    {
+      "id": "described-App._find_error_handler",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 29078,
+        "ms": 173.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1390,
+        "ms": 15.3
+      }
+    },
+    {
+      "id": "described-SecureCookieSessionInterface.get_signing_serializer",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 22436,
+        "ms": 396.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1397,
+        "ms": 15.6
+      }
+    },
+    {
+      "id": "described-MethodView",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 25911,
+        "ms": 108.3
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 2053,
+        "ms": 13.6
+      }
+    },
+    {
+      "id": "lookup-App.template_test",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 37307,
+        "ms": 78.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 920,
+        "ms": 26.9
+      }
+    },
+    {
+      "id": "lookup-_default",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 26633,
+        "ms": 43.1
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 20301,
+        "ms": 14.6
+      }
+    },
+    {
+      "id": "lookup-get_post",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 3691,
+        "ms": 69.7
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 983,
+        "ms": 24.1
+      }
+    },
+    {
+      "id": "lookup-create_logger",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 605,
+        "ms": 72.7
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1154,
+        "ms": 22.6
+      }
+    },
+    {
+      "id": "lookup-Request.max_content_length",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 27803,
+        "ms": 109.8
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1219,
+        "ms": 21.5
+      }
+    },
+    {
+      "id": "lookup-result",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 27121,
+        "ms": 68.6
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 681,
+        "ms": 14.6
+      }
+    },
+    {
+      "id": "lookup-Config.from_pyfile",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 26982,
+        "ms": 118.8
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1838,
+        "ms": 25.9
+      }
+    },
+    {
+      "id": "lookup-SessionInterface.should_set_cookie",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 3776,
+        "ms": 138.9
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1409,
+        "ms": 24.4
+      }
+    },
+    {
+      "id": "lookup-FormDataRoutingRedirect",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 17895,
+        "ms": 76.7
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1358,
+        "ms": 18.0
+      }
+    },
+    {
+      "id": "lookup-App._find_error_handler",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 26543,
+        "ms": 81.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1795,
+        "ms": 21.8
+      }
+    }
+  ]
+}

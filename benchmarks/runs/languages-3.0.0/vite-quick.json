@@ -1,0 +1,586 @@
+{
+  "id": "20261123-234425-5bc4",
+  "created": "2026-11-23T23:44:25+00:00",
+  "source": {
+    "kind": "path",
+    "label": "vite",
+    "label_public": null,
+    "sha": null
+  },
+  "kept_index": false,
+  "env": {
+    "nexus_mcp_ci": "2.4.6",
+    "python": "3.12.13",
+    "os": "Darwin"
+  },
+  "tier": "quick",
+  "repo": {
+    "files": 429,
+    "chunks": 1961,
+    "size_band": "50-500 files",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "index_seconds": 54.3
+  },
+  "questions": 30,
+  "seed": 7,
+  "summary": {
+    "grep": {
+      "questions": 30,
+      "hit_at_1": 0.333,
+      "hit_at_3": 0.6,
+      "median_tokens": 39553.0,
+      "median_ms": 254.4
+    },
+    "nexus": {
+      "questions": 30,
+      "hit_at_1": 0.8,
+      "hit_at_3": 0.9,
+      "median_tokens": 1488.0,
+      "median_ms": 18.7
+    }
+  },
+  "by_kind": {
+    "concept": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.5,
+        "hit_at_3": 0.9,
+        "median_tokens": 16812.0,
+        "median_ms": 595.6
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 0.8,
+        "hit_at_3": 0.9,
+        "median_tokens": 1889.0,
+        "median_ms": 19.3
+      }
+    },
+    "described": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.1,
+        "hit_at_3": 0.1,
+        "median_tokens": 65423.0,
+        "median_ms": 217.8
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 0.6,
+        "hit_at_3": 0.8,
+        "median_tokens": 1469.5,
+        "median_ms": 16.5
+      }
+    },
+    "lookup": {
+      "grep": {
+        "questions": 10,
+        "hit_at_1": 0.4,
+        "hit_at_3": 0.8,
+        "median_tokens": 11539.5,
+        "median_ms": 159.1
+      },
+      "nexus": {
+        "questions": 10,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "median_tokens": 1182.0,
+        "median_ms": 19.3
+      }
+    }
+  },
+  "verdict": {
+    "label": "Strong fit",
+    "token_saving": 0.962,
+    "hit3_gain": 0.3,
+    "reasons": [
+      "Tokens to reach the right file: Nexus-MCP 1488, Grep and Read 39553 (96% fewer with Nexus-MCP).",
+      "Right file in the top 3: 90% against 60%."
+    ]
+  },
+  "results": [
+    {
+      "id": "concept-loadCachedDepOptimizationMetadata",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 68275,
+        "ms": 763.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 2155,
+        "ms": 132.1
+      }
+    },
+    {
+      "id": "concept-defineImport",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 6712,
+        "ms": 465.8
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1500,
+        "ms": 19.4
+      }
+    },
+    {
+      "id": "concept-traverseHtml",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 87336,
+        "ms": 245.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1788,
+        "ms": 17.9
+      }
+    },
+    {
+      "id": "concept-registerMissingImport",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 7403,
+        "ms": 835.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 2045,
+        "ms": 17.0
+      }
+    },
+    {
+      "id": "concept-EnvironmentModuleGraph",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 4514,
+        "ms": 766.8
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 2099,
+        "ms": 19.3
+      }
+    },
+    {
+      "id": "concept-startServer",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 76577,
+        "ms": 603.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1902,
+        "ms": 19.2
+      }
+    },
+    {
+      "id": "concept-startBrowserProcess",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 16826,
+        "ms": 317.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1400,
+        "ms": 20.1
+      }
+    },
+    {
+      "id": "concept-formatStylusSourceMap",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 16798,
+        "ms": 970.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1463,
+        "ms": 19.3
+      }
+    },
+    {
+      "id": "concept-waitForSuccessfulPing",
+      "kind": "concept",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 5587,
+        "ms": 281.5
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 19850,
+        "ms": 18.5
+      }
+    },
+    {
+      "id": "concept-getCachedTransformResult",
+      "kind": "concept",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 61050,
+        "ms": 587.8
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 1876,
+        "ms": 21.1
+      }
+    },
+    {
+      "id": "described-cleanStack",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 65376,
+        "ms": 195.0
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 21625,
+        "ms": 16.3
+      }
+    },
+    {
+      "id": "described-getOptimizedBrowserHash",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 72291,
+        "ms": 295.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1069,
+        "ms": 17.9
+      }
+    },
+    {
+      "id": "described-RollupCommonJSOptions",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 74316,
+        "ms": 226.2
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 1759,
+        "ms": 17.0
+      }
+    },
+    {
+      "id": "described-devToScanEnvironment",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 62084,
+        "ms": 209.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1391,
+        "ms": 17.3
+      }
+    },
+    {
+      "id": "described-ModuleRunner.ensureBuiltins",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 59101,
+        "ms": 353.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 808,
+        "ms": 14.5
+      }
+    },
+    {
+      "id": "described-replaceDefine",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 65470,
+        "ms": 140.6
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 921,
+        "ms": 16.9
+      }
+    },
+    {
+      "id": "described-preAliasPlugin",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 81620,
+        "ms": 192.0
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 1230,
+        "ms": 15.9
+      }
+    },
+    {
+      "id": "described-WebSocket.once",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 77016,
+        "ms": 279.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1548,
+        "ms": 15.9
+      }
+    },
+    {
+      "id": "described-loadCachedDepOptimizationMetadata",
+      "kind": "described",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 12044,
+        "ms": 443.9
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1923,
+        "ms": 16.1
+      }
+    },
+    {
+      "id": "described-defineImport",
+      "kind": "described",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 65042,
+        "ms": 101.3
+      },
+      "nexus": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 16970,
+        "ms": 16.6
+      }
+    },
+    {
+      "id": "lookup-cleanStack",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 899,
+        "ms": 106.7
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 867,
+        "ms": 20.0
+      }
+    },
+    {
+      "id": "lookup-getOptimizedBrowserHash",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 11534,
+        "ms": 116.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 768,
+        "ms": 19.2
+      }
+    },
+    {
+      "id": "lookup-RollupCommonJSOptions",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 20005,
+        "ms": 161.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1506,
+        "ms": 19.9
+      }
+    },
+    {
+      "id": "lookup-devToScanEnvironment",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 15924,
+        "ms": 156.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1290,
+        "ms": 18.5
+      }
+    },
+    {
+      "id": "lookup-ModuleRunner.ensureBuiltins",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 3795,
+        "ms": 284.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1476,
+        "ms": 24.8
+      }
+    },
+    {
+      "id": "lookup-replaceDefine",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 4093,
+        "ms": 161.0
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 764,
+        "ms": 19.1
+      }
+    },
+    {
+      "id": "lookup-preAliasPlugin",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 65333,
+        "ms": 152.4
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1214,
+        "ms": 19.7
+      }
+    },
+    {
+      "id": "lookup-WebSocket.once",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": false,
+        "tokens": 77075,
+        "ms": 263.5
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1014,
+        "ms": 18.7
+      }
+    },
+    {
+      "id": "lookup-loadCachedDepOptimizationMetadata",
+      "kind": "lookup",
+      "grep": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 11545,
+        "ms": 163.1
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1750,
+        "ms": 19.4
+      }
+    },
+    {
+      "id": "lookup-defineImport",
+      "kind": "lookup",
+      "grep": {
+        "hit1": false,
+        "hit3": true,
+        "tokens": 7099,
+        "ms": 157.2
+      },
+      "nexus": {
+        "hit1": true,
+        "hit3": true,
+        "tokens": 1150,
+        "ms": 18.7
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "label": "3.0.0-graphfix",
+  "rows": {
+    "home-assistant": {
+      "name": "home-assistant",
+      "language": "Python",
+      "repo": "home-assistant/core",
+      "url": "https://github.com/home-assistant/core.git",
+      "pin": "5b0d396bd84113aabf694d23cdbddbdaf574ca78",
+      "label": "3.0.0-graphfix",
+      "nexus_version": "2.4.6",
+      "nexus_ref": "b3d6125709c63b59c620ffe166853390119636ae",
+      "index": "~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/indexes/.venv-3.0.0-graphfix/home-assistant",
+      "index_meta": {
+        "index_seconds": 5367.8,
+        "peak_rss_mb": 1038,
+        "embedding_model": "default",
+        "result": {
+          "total_files": 17744,
+          "total_symbols": 191602,
+          "total_chunks": 191602,
+          "parse_errors": 0,
+          "graph_nodes": 153868,
+          "graph_relationships": 379863,
+          "time_seconds": 5361.329082727432,
+          "files_added": 0,
+          "files_modified": 0,
+          "files_deleted": 0,
+          "version": "2.4.6"
+        }
+      },
+      "live": {
+        "model": "sonnet",
+        "effort": "medium",
+        "reps": 3,
+        "isolation": [
+          "reduced"
+        ],
+        "errors": 0,
+        "conditions": {
+          "baseline": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": 0.5,
+            "total_tokens": 18661.5,
+            "fresh_tokens": 2838.5,
+            "total_cost_usd": 0.01908645,
+            "num_turns": 3.0,
+            "wall_seconds": 10.865
+          },
+          "nexus": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": null,
+            "wasted_read_ratio_iqr": null,
+            "total_tokens": 20469.5,
+            "fresh_tokens": 4460.0,
+            "total_cost_usd": 0.0247006,
+            "num_turns": 2.0,
+            "wall_seconds": 17.55
+          }
+        }
+      }
+    }
+  }
+}

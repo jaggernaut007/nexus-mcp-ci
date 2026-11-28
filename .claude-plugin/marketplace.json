@@ -1,0 +1,15 @@
+{
+  "name": "nexus-mcp",
+  "owner": {
+    "name": "Shreyas Jagannath",
+    "url": "https://github.com/jaggernaut007"
+  },
+  "description": "Nexus-MCP: your coding agent reads less code to find the right file. Local code search and call graph for Claude Code, with a skill that tells Claude which tool answers which question",
+  "plugins": [
+    {
+      "name": "nexus-mcp",
+      "source": "./plugin",
+      "description": "Local code search and a call graph for 10 languages. Claude reads fewer files and uses fewer tokens: 95% fewer tokens to reach the right file (median of 10 open-source repos), against Grep and Read."
+    }
+  ]
+}

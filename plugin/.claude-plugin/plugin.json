@@ -1,0 +1,36 @@
+{
+  "name": "nexus-mcp",
+  "displayName": "Nexus-MCP",
+  "description": "Fewer tokens for Claude Code on large codebases. Local hybrid code search, a call graph for 10 languages and the code of any symbol, so the agent reads fewer files. Measured against Grep and Read: 95% fewer tokens to reach the right file (median of 10 open-source repos), and a lower cost per task on 8 of 11 repos in live Claude Code runs. Runs on your machine through uv: no API key, no telemetry.",
+  "version": "3.0.0",
+  "author": {
+    "name": "Shreyas Jagannath",
+    "url": "https://github.com/jaggernaut007"
+  },
+  "homepage": "https://jaggernaut007.github.io/nexus-mcp-ci/",
+  "repository": "https://github.com/jaggernaut007/nexus-mcp-ci",
+  "license": "MIT",
+  "documentationUrl": "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/README.md",
+  "supportUrl": "https://github.com/jaggernaut007/nexus-mcp-ci/issues",
+  "privacyPolicyUrl": "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/LICENSE",
+  "keywords": [
+    "code-search",
+    "call-graph",
+    "code-graph",
+    "semantic-search",
+    "code-intelligence",
+    "token-efficiency",
+    "mcp",
+    "local-first",
+    "python",
+    "typescript",
+    "javascript",
+    "go",
+    "java",
+    "rust",
+    "cpp",
+    "csharp",
+    "php"
+  ]
+}

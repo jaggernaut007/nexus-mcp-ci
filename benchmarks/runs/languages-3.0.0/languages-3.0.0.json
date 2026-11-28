@@ -1,0 +1,1661 @@
+{
+  "label": "3.0.0",
+  "rows": {
+    "flask": {
+      "name": "flask",
+      "language": "Python",
+      "repo": "pallets/flask",
+      "url": "https://github.com/pallets/flask.git",
+      "pin": "d73fa1cdcbd8b1465c151db8924ba58b1dd14e35",
+      "label": "3.0.0",
+      "nexus_version": "2.4.6",
+      "nexus_ref": "14aff18423b4abac5048a40cfbdd2bb3604a39e8",
+      "quick": {
+        "id": "20261123-234225-e597",
+        "created": "2026-11-23T23:42:25+00:00",
+        "source": {
+          "kind": "path",
+          "label": "flask",
+          "label_public": null,
+          "sha": null
+        },
+        "kept_index": false,
+        "env": {
+          "nexus_mcp_ci": "2.4.6",
+          "python": "3.12.13",
+          "os": "Darwin"
+        },
+        "tier": "quick",
+        "repo": {
+          "files": 85,
+          "chunks": 1632,
+          "size_band": "50-500 files",
+          "languages": [
+            "python"
+          ],
+          "index_seconds": 33.3
+        },
+        "questions": 30,
+        "seed": 7,
+        "summary": {
+          "grep": {
+            "questions": 30,
+            "hit_at_1": 0.2,
+            "hit_at_3": 0.433,
+            "median_tokens": 26720.5,
+            "median_ms": 145.4
+          },
+          "nexus": {
+            "questions": 30,
+            "hit_at_1": 0.933,
+            "hit_at_3": 0.933,
+            "median_tokens": 1393.5,
+            "median_ms": 17.2
+          }
+        },
+        "by_kind": {
+          "concept": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.4,
+              "hit_at_3": 0.7,
+              "median_tokens": 25536.5,
+              "median_ms": 280.9
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 1.0,
+              "hit_at_3": 1.0,
+              "median_tokens": 1423.0,
+              "median_ms": 17.4
+            }
+          },
+          "described": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.0,
+              "hit_at_3": 0.1,
+              "median_tokens": 27470.0,
+              "median_ms": 132.9
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 0.9,
+              "hit_at_3": 0.9,
+              "median_tokens": 1384.0,
+              "median_ms": 15.6
+            }
+          },
+          "lookup": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.2,
+              "hit_at_3": 0.5,
+              "median_tokens": 26588.0,
+              "median_ms": 77.3
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 0.9,
+              "hit_at_3": 0.9,
+              "median_tokens": 1288.5,
+              "median_ms": 22.2
+            }
+          }
+        },
+        "verdict": {
+          "label": "Strong fit",
+          "token_saving": 0.948,
+          "hit3_gain": 0.5,
+          "reasons": [
+            "Tokens to reach the right file: Nexus-MCP 1394, Grep and Read 26720 (95% fewer with Nexus-MCP).",
+            "Right file in the top 3: 93% against 43%."
+          ]
+        },
+        "results": [
+          {
+            "id": "concept-get_post",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 24829,
+              "ms": 212.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1016,
+              "ms": 108.4
+            }
+          },
+          {
+            "id": "concept-create_logger",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 31236,
+              "ms": 249.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1425,
+              "ms": 18.8
+            }
+          },
+          {
+            "id": "concept-Config.from_pyfile",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 3590,
+              "ms": 228.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1870,
+              "ms": 15.7
+            }
+          },
+          {
+            "id": "concept-SessionInterface.should_set_cookie",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 4029,
+              "ms": 333.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1504,
+              "ms": 15.9
+            }
+          },
+          {
+            "id": "concept-FormDataRoutingRedirect",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 36573,
+              "ms": 363.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1407,
+              "ms": 18.1
+            }
+          },
+          {
+            "id": "concept-App._find_error_handler",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 26244,
+              "ms": 287.6
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1421,
+              "ms": 15.6
+            }
+          },
+          {
+            "id": "concept-SecureCookieSessionInterface.get_signing_serializer",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 4011,
+              "ms": 271.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 978,
+              "ms": 17.7
+            }
+          },
+          {
+            "id": "concept-MethodView",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 2035,
+              "ms": 282.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1724,
+              "ms": 15.3
+            }
+          },
+          {
+            "id": "concept-App.inject_url_defaults",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 26528,
+              "ms": 322.3
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1819,
+              "ms": 17.9
+            }
+          },
+          {
+            "id": "concept-_path_is_ancestor",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 44282,
+              "ms": 279.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 886,
+              "ms": 17.1
+            }
+          },
+          {
+            "id": "described-App.template_test",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 27146,
+              "ms": 107.7
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 856,
+              "ms": 17.0
+            }
+          },
+          {
+            "id": "described-get_post",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 31288,
+              "ms": 79.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 983,
+              "ms": 17.7
+            }
+          },
+          {
+            "id": "described-create_logger",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 30550,
+              "ms": 113.9
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1173,
+              "ms": 15.0
+            }
+          },
+          {
+            "id": "described-Request.max_content_length",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 27794,
+              "ms": 208.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1211,
+              "ms": 17.3
+            }
+          },
+          {
+            "id": "described-Config.from_pyfile",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 26982,
+              "ms": 111.9
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1838,
+              "ms": 14.8
+            }
+          },
+          {
+            "id": "described-SessionInterface.should_set_cookie",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 31510,
+              "ms": 247.7
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1848,
+              "ms": 16.0
+            }
+          },
+          {
+            "id": "described-FormDataRoutingRedirect",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 26808,
+              "ms": 152.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1378,
+              "ms": 15.7
+            }
+          },
+          {
+            "id": "described-App._find_error_handler",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 29078,
+              "ms": 173.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1390,
+              "ms": 15.3
+            }
+          },
+          {
+            "id": "described-SecureCookieSessionInterface.get_signing_serializer",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 22436,
+              "ms": 396.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1397,
+              "ms": 15.6
+            }
+          },
+          {
+            "id": "described-MethodView",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 25911,
+              "ms": 108.3
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 2053,
+              "ms": 13.6
+            }
+          },
+          {
+            "id": "lookup-App.template_test",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 37307,
+              "ms": 78.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 920,
+              "ms": 26.9
+            }
+          },
+          {
+            "id": "lookup-_default",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 26633,
+              "ms": 43.1
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 20301,
+              "ms": 14.6
+            }
+          },
+          {
+            "id": "lookup-get_post",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 3691,
+              "ms": 69.7
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 983,
+              "ms": 24.1
+            }
+          },
+          {
+            "id": "lookup-create_logger",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 605,
+              "ms": 72.7
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1154,
+              "ms": 22.6
+            }
+          },
+          {
+            "id": "lookup-Request.max_content_length",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 27803,
+              "ms": 109.8
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1219,
+              "ms": 21.5
+            }
+          },
+          {
+            "id": "lookup-result",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 27121,
+              "ms": 68.6
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 681,
+              "ms": 14.6
+            }
+          },
+          {
+            "id": "lookup-Config.from_pyfile",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 26982,
+              "ms": 118.8
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1838,
+              "ms": 25.9
+            }
+          },
+          {
+            "id": "lookup-SessionInterface.should_set_cookie",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 3776,
+              "ms": 138.9
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1409,
+              "ms": 24.4
+            }
+          },
+          {
+            "id": "lookup-FormDataRoutingRedirect",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 17895,
+              "ms": 76.7
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1358,
+              "ms": 18.0
+            }
+          },
+          {
+            "id": "lookup-App._find_error_handler",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 26543,
+              "ms": 81.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1795,
+              "ms": 21.8
+            }
+          }
+        ]
+      },
+      "retrieval": {
+        "files": 24,
+        "chunks": 450,
+        "index_seconds": 13.6,
+        "modes": {
+          "bm25": {
+            "hit@1": 0.5909090909090909,
+            "hit@5": 0.7727272727272727,
+            "recall@5": 0.7272727272727273,
+            "recall@10": 0.8181818181818182,
+            "mrr@10": 0.6834415584415585,
+            "queries": 22,
+            "median_query_ms": 4.1,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.5294117647058824,
+                "hit@5": 0.7058823529411765,
+                "recall@5": 0.6470588235294118,
+                "recall@10": 0.7647058823529411,
+                "mrr@10": 0.6197478991596639,
+                "queries": 17
+              },
+              "identifier": {
+                "hit@1": 0.8,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 0.9,
+                "queries": 5
+              }
+            }
+          },
+          "vector": {
+            "hit@1": 0.6363636363636364,
+            "hit@5": 0.9545454545454546,
+            "recall@5": 0.9090909090909091,
+            "recall@10": 0.9090909090909091,
+            "mrr@10": 0.7628787878787879,
+            "queries": 22,
+            "median_query_ms": 9.0,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.5882352941176471,
+                "hit@5": 0.9411764705882353,
+                "recall@5": 0.8823529411764706,
+                "recall@10": 0.8823529411764706,
+                "mrr@10": 0.7225490196078431,
+                "queries": 17
+              },
+              "identifier": {
+                "hit@1": 0.8,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 0.9,
+                "queries": 5
+              }
+            }
+          },
+          "hybrid-source-first": {
+            "hit@1": 0.6363636363636364,
+            "hit@5": 0.9090909090909091,
+            "recall@5": 0.8409090909090909,
+            "recall@10": 0.9090909090909091,
+            "mrr@10": 0.7651515151515151,
+            "queries": 22,
+            "median_query_ms": 9.2,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.5882352941176471,
+                "hit@5": 0.8823529411764706,
+                "recall@5": 0.7941176470588235,
+                "recall@10": 0.8823529411764706,
+                "mrr@10": 0.7254901960784315,
+                "queries": 17
+              },
+              "identifier": {
+                "hit@1": 0.8,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 0.9,
+                "queries": 5
+              }
+            }
+          },
+          "hybrid-exact": {
+            "hit@1": 0.6818181818181818,
+            "hit@5": 0.9090909090909091,
+            "recall@5": 0.8409090909090909,
+            "recall@10": 0.9090909090909091,
+            "mrr@10": 0.7878787878787878,
+            "queries": 22,
+            "median_query_ms": 9.5,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.5882352941176471,
+                "hit@5": 0.8823529411764706,
+                "recall@5": 0.7941176470588235,
+                "recall@10": 0.8823529411764706,
+                "mrr@10": 0.7254901960784315,
+                "queries": 17
+              },
+              "identifier": {
+                "hit@1": 1.0,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 1.0,
+                "queries": 5
+              }
+            }
+          }
+        }
+      },
+      "index": "~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/indexes/.venv-3.0.0/flask",
+      "index_meta": {
+        "index_seconds": 33.6,
+        "peak_rss_mb": 382,
+        "embedding_model": "default",
+        "result": {
+          "total_files": 85,
+          "total_symbols": 1632,
+          "total_chunks": 1632,
+          "parse_errors": 0,
+          "graph_nodes": 1750,
+          "graph_relationships": 3450,
+          "time_seconds": 33.045310974121094,
+          "files_added": 0,
+          "files_modified": 0,
+          "files_deleted": 0,
+          "version": "2.4.6"
+        }
+      },
+      "graph": {
+        "python": {
+          "files": 83,
+          "symbols": 1632,
+          "functions": 1501,
+          "classes": 160,
+          "calls": 1181,
+          "calls_per_fn": 0.79,
+          "fn_with_calls": 0.572
+        },
+        "sql": {
+          "files": 2,
+          "symbols": 0,
+          "functions": 0,
+          "classes": 4,
+          "calls": 0,
+          "calls_per_fn": 0.0,
+          "fn_with_calls": 0.0
+        }
+      }
+    },
+    "django": {
+      "name": "django",
+      "language": "Python",
+      "repo": "django/django",
+      "url": "https://github.com/django/django.git",
+      "pin": "318a316a4c86a65bede68144f9546a6056d91379",
+      "label": "3.0.0",
+      "nexus_version": "2.4.6",
+      "nexus_ref": "14aff18423b4abac5048a40cfbdd2bb3604a39e8",
+      "index": "~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/indexes/.venv-3.0.0/django",
+      "index_meta": {
+        "index_seconds": 1128.0,
+        "peak_rss_mb": 541,
+        "embedding_model": "default",
+        "result": {
+          "total_files": 3036,
+          "total_symbols": 45957,
+          "total_chunks": 45957,
+          "parse_errors": 0,
+          "graph_nodes": 48181,
+          "graph_relationships": 76126,
+          "time_seconds": 1127.4793589115143,
+          "files_added": 0,
+          "files_modified": 0,
+          "files_deleted": 0,
+          "version": "2.4.6"
+        }
+      },
+      "live": {
+        "model": "sonnet",
+        "effort": "medium",
+        "reps": 3,
+        "isolation": [
+          "reduced"
+        ],
+        "errors": 0,
+        "conditions": {
+          "baseline": {
+            "n_tasks": 6,
+            "tasks_correct": 5,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": 0.0,
+            "total_tokens": 16524.5,
+            "fresh_tokens": 2551.0,
+            "total_cost_usd": 0.0203316,
+            "num_turns": 3.5,
+            "wall_seconds": 10.395
+          },
+          "nexus": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": null,
+            "wasted_read_ratio_iqr": null,
+            "total_tokens": 20210.5,
+            "fresh_tokens": 5076.5,
+            "total_cost_usd": 0.0294255,
+            "num_turns": 2.0,
+            "wall_seconds": 11.435
+          }
+        }
+      }
+    },
+    "home-assistant": {
+      "name": "home-assistant",
+      "language": "Python",
+      "repo": "home-assistant/core",
+      "url": "https://github.com/home-assistant/core.git",
+      "pin": "5b0d396bd84113aabf694d23cdbddbdaf574ca78",
+      "label": "3.0.0",
+      "nexus_version": "2.4.6",
+      "nexus_ref": "14aff18423b4abac5048a40cfbdd2bb3604a39e8",
+      "index": "~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/indexes/.venv-3.0.0/home-assistant",
+      "index_meta": {
+        "index_seconds": 5368.1,
+        "peak_rss_mb": 1069,
+        "embedding_model": "default",
+        "result": {
+          "total_files": 17744,
+          "total_symbols": 191602,
+          "total_chunks": 191602,
+          "parse_errors": 0,
+          "graph_nodes": 153868,
+          "graph_relationships": 379863,
+          "time_seconds": 5367.564327955246,
+          "files_added": 0,
+          "files_modified": 0,
+          "files_deleted": 0,
+          "version": "2.4.6"
+        }
+      },
+      "live": {
+        "model": "sonnet",
+        "effort": "medium",
+        "reps": 3,
+        "isolation": [
+          "reduced"
+        ],
+        "errors": 0,
+        "conditions": {
+          "baseline": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": 0.0,
+            "total_tokens": 15489.5,
+            "fresh_tokens": 2198.5,
+            "total_cost_usd": 0.01621755,
+            "num_turns": 3.0,
+            "wall_seconds": 9.32
+          },
+          "nexus": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": null,
+            "total_tokens": 19029.0,
+            "fresh_tokens": 2787.0,
+            "total_cost_usd": 0.0180641,
+            "num_turns": 2.0,
+            "wall_seconds": 14.76
+          }
+        }
+      }
+    },
+    "vite": {
+      "name": "vite",
+      "language": "TypeScript",
+      "repo": "vitejs/vite",
+      "url": "https://github.com/vitejs/vite.git",
+      "pin": "483512809bbdb399d66be59af0f5aeb01ccb7181",
+      "label": "3.0.0",
+      "nexus_version": "2.4.6",
+      "nexus_ref": "14aff18423b4abac5048a40cfbdd2bb3604a39e8",
+      "quick": {
+        "id": "20261123-234425-5bc4",
+        "created": "2026-11-23T23:44:25+00:00",
+        "source": {
+          "kind": "path",
+          "label": "vite",
+          "label_public": null,
+          "sha": null
+        },
+        "kept_index": false,
+        "env": {
+          "nexus_mcp_ci": "2.4.6",
+          "python": "3.12.13",
+          "os": "Darwin"
+        },
+        "tier": "quick",
+        "repo": {
+          "files": 429,
+          "chunks": 1961,
+          "size_band": "50-500 files",
+          "languages": [
+            "javascript",
+            "typescript"
+          ],
+          "index_seconds": 54.3
+        },
+        "questions": 30,
+        "seed": 7,
+        "summary": {
+          "grep": {
+            "questions": 30,
+            "hit_at_1": 0.333,
+            "hit_at_3": 0.6,
+            "median_tokens": 39553.0,
+            "median_ms": 254.4
+          },
+          "nexus": {
+            "questions": 30,
+            "hit_at_1": 0.8,
+            "hit_at_3": 0.9,
+            "median_tokens": 1488.0,
+            "median_ms": 18.7
+          }
+        },
+        "by_kind": {
+          "concept": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.5,
+              "hit_at_3": 0.9,
+              "median_tokens": 16812.0,
+              "median_ms": 595.6
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 0.8,
+              "hit_at_3": 0.9,
+              "median_tokens": 1889.0,
+              "median_ms": 19.3
+            }
+          },
+          "described": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.1,
+              "hit_at_3": 0.1,
+              "median_tokens": 65423.0,
+              "median_ms": 217.8
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 0.6,
+              "hit_at_3": 0.8,
+              "median_tokens": 1469.5,
+              "median_ms": 16.5
+            }
+          },
+          "lookup": {
+            "grep": {
+              "questions": 10,
+              "hit_at_1": 0.4,
+              "hit_at_3": 0.8,
+              "median_tokens": 11539.5,
+              "median_ms": 159.1
+            },
+            "nexus": {
+              "questions": 10,
+              "hit_at_1": 1.0,
+              "hit_at_3": 1.0,
+              "median_tokens": 1182.0,
+              "median_ms": 19.3
+            }
+          }
+        },
+        "verdict": {
+          "label": "Strong fit",
+          "token_saving": 0.962,
+          "hit3_gain": 0.3,
+          "reasons": [
+            "Tokens to reach the right file: Nexus-MCP 1488, Grep and Read 39553 (96% fewer with Nexus-MCP).",
+            "Right file in the top 3: 90% against 60%."
+          ]
+        },
+        "results": [
+          {
+            "id": "concept-loadCachedDepOptimizationMetadata",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 68275,
+              "ms": 763.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 2155,
+              "ms": 132.1
+            }
+          },
+          {
+            "id": "concept-defineImport",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 6712,
+              "ms": 465.8
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1500,
+              "ms": 19.4
+            }
+          },
+          {
+            "id": "concept-traverseHtml",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 87336,
+              "ms": 245.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1788,
+              "ms": 17.9
+            }
+          },
+          {
+            "id": "concept-registerMissingImport",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 7403,
+              "ms": 835.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 2045,
+              "ms": 17.0
+            }
+          },
+          {
+            "id": "concept-EnvironmentModuleGraph",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 4514,
+              "ms": 766.8
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 2099,
+              "ms": 19.3
+            }
+          },
+          {
+            "id": "concept-startServer",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 76577,
+              "ms": 603.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1902,
+              "ms": 19.2
+            }
+          },
+          {
+            "id": "concept-startBrowserProcess",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 16826,
+              "ms": 317.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1400,
+              "ms": 20.1
+            }
+          },
+          {
+            "id": "concept-formatStylusSourceMap",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 16798,
+              "ms": 970.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1463,
+              "ms": 19.3
+            }
+          },
+          {
+            "id": "concept-waitForSuccessfulPing",
+            "kind": "concept",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 5587,
+              "ms": 281.5
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 19850,
+              "ms": 18.5
+            }
+          },
+          {
+            "id": "concept-getCachedTransformResult",
+            "kind": "concept",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 61050,
+              "ms": 587.8
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 1876,
+              "ms": 21.1
+            }
+          },
+          {
+            "id": "described-cleanStack",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 65376,
+              "ms": 195.0
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 21625,
+              "ms": 16.3
+            }
+          },
+          {
+            "id": "described-getOptimizedBrowserHash",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 72291,
+              "ms": 295.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1069,
+              "ms": 17.9
+            }
+          },
+          {
+            "id": "described-RollupCommonJSOptions",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 74316,
+              "ms": 226.2
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 1759,
+              "ms": 17.0
+            }
+          },
+          {
+            "id": "described-devToScanEnvironment",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 62084,
+              "ms": 209.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1391,
+              "ms": 17.3
+            }
+          },
+          {
+            "id": "described-ModuleRunner.ensureBuiltins",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 59101,
+              "ms": 353.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 808,
+              "ms": 14.5
+            }
+          },
+          {
+            "id": "described-replaceDefine",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 65470,
+              "ms": 140.6
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 921,
+              "ms": 16.9
+            }
+          },
+          {
+            "id": "described-preAliasPlugin",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 81620,
+              "ms": 192.0
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 1230,
+              "ms": 15.9
+            }
+          },
+          {
+            "id": "described-WebSocket.once",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 77016,
+              "ms": 279.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1548,
+              "ms": 15.9
+            }
+          },
+          {
+            "id": "described-loadCachedDepOptimizationMetadata",
+            "kind": "described",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 12044,
+              "ms": 443.9
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1923,
+              "ms": 16.1
+            }
+          },
+          {
+            "id": "described-defineImport",
+            "kind": "described",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 65042,
+              "ms": 101.3
+            },
+            "nexus": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 16970,
+              "ms": 16.6
+            }
+          },
+          {
+            "id": "lookup-cleanStack",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 899,
+              "ms": 106.7
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 867,
+              "ms": 20.0
+            }
+          },
+          {
+            "id": "lookup-getOptimizedBrowserHash",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 11534,
+              "ms": 116.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 768,
+              "ms": 19.2
+            }
+          },
+          {
+            "id": "lookup-RollupCommonJSOptions",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 20005,
+              "ms": 161.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1506,
+              "ms": 19.9
+            }
+          },
+          {
+            "id": "lookup-devToScanEnvironment",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 15924,
+              "ms": 156.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1290,
+              "ms": 18.5
+            }
+          },
+          {
+            "id": "lookup-ModuleRunner.ensureBuiltins",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 3795,
+              "ms": 284.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1476,
+              "ms": 24.8
+            }
+          },
+          {
+            "id": "lookup-replaceDefine",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 4093,
+              "ms": 161.0
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 764,
+              "ms": 19.1
+            }
+          },
+          {
+            "id": "lookup-preAliasPlugin",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 65333,
+              "ms": 152.4
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1214,
+              "ms": 19.7
+            }
+          },
+          {
+            "id": "lookup-WebSocket.once",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": false,
+              "tokens": 77075,
+              "ms": 263.5
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1014,
+              "ms": 18.7
+            }
+          },
+          {
+            "id": "lookup-loadCachedDepOptimizationMetadata",
+            "kind": "lookup",
+            "grep": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 11545,
+              "ms": 163.1
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1750,
+              "ms": 19.4
+            }
+          },
+          {
+            "id": "lookup-defineImport",
+            "kind": "lookup",
+            "grep": {
+              "hit1": false,
+              "hit3": true,
+              "tokens": 7099,
+              "ms": 157.2
+            },
+            "nexus": {
+              "hit1": true,
+              "hit3": true,
+              "tokens": 1150,
+              "ms": 18.7
+            }
+          }
+        ]
+      },
+      "retrieval": {
+        "files": 422,
+        "chunks": 1925,
+        "index_seconds": 49.0,
+        "modes": {
+          "bm25": {
+            "hit@1": 0.2,
+            "hit@5": 0.6,
+            "recall@5": 0.5666666666666667,
+            "recall@10": 0.7,
+            "mrr@10": 0.35962962962962963,
+            "queries": 15,
+            "median_query_ms": 4.8,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.14285714285714285,
+                "hit@5": 0.5714285714285714,
+                "recall@5": 0.5357142857142857,
+                "recall@10": 0.6785714285714286,
+                "mrr@10": 0.31388888888888894,
+                "queries": 14
+              },
+              "identifier": {
+                "hit@1": 1.0,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 1.0,
+                "queries": 1
+              }
+            }
+          },
+          "vector": {
+            "hit@1": 0.4666666666666667,
+            "hit@5": 0.5333333333333333,
+            "recall@5": 0.5333333333333333,
+            "recall@10": 0.6666666666666666,
+            "mrr@10": 0.5027777777777778,
+            "queries": 15,
+            "median_query_ms": 12.0,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.42857142857142855,
+                "hit@5": 0.5,
+                "recall@5": 0.5,
+                "recall@10": 0.6428571428571429,
+                "mrr@10": 0.46726190476190477,
+                "queries": 14
+              },
+              "identifier": {
+                "hit@1": 1.0,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 1.0,
+                "queries": 1
+              }
+            }
+          },
+          "hybrid-source-first": {
+            "hit@1": 0.4666666666666667,
+            "hit@5": 0.6,
+            "recall@5": 0.5666666666666667,
+            "recall@10": 0.7333333333333333,
+            "mrr@10": 0.5302645502645503,
+            "queries": 15,
+            "median_query_ms": 13.1,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.42857142857142855,
+                "hit@5": 0.5714285714285714,
+                "recall@5": 0.5357142857142857,
+                "recall@10": 0.7142857142857143,
+                "mrr@10": 0.4967120181405896,
+                "queries": 14
+              },
+              "identifier": {
+                "hit@1": 1.0,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 1.0,
+                "queries": 1
+              }
+            }
+          },
+          "hybrid-exact": {
+            "hit@1": 0.4666666666666667,
+            "hit@5": 0.6,
+            "recall@5": 0.5666666666666667,
+            "recall@10": 0.7333333333333333,
+            "mrr@10": 0.5302645502645503,
+            "queries": 15,
+            "median_query_ms": 13.0,
+            "by_kind": {
+              "concept": {
+                "hit@1": 0.42857142857142855,
+                "hit@5": 0.5714285714285714,
+                "recall@5": 0.5357142857142857,
+                "recall@10": 0.7142857142857143,
+                "mrr@10": 0.4967120181405896,
+                "queries": 14
+              },
+              "identifier": {
+                "hit@1": 1.0,
+                "hit@5": 1.0,
+                "recall@5": 1.0,
+                "recall@10": 1.0,
+                "mrr@10": 1.0,
+                "queries": 1
+              }
+            }
+          }
+        }
+      },
+      "index": "~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/indexes/.venv-3.0.0/vite",
+      "index_meta": {
+        "index_seconds": 51.1,
+        "peak_rss_mb": 387,
+        "embedding_model": "default",
+        "result": {
+          "total_files": 429,
+          "total_symbols": 1961,
+          "total_chunks": 1961,
+          "parse_errors": 0,
+          "graph_nodes": 2006,
+          "graph_relationships": 4146,
+          "time_seconds": 50.53220891952515,
+          "files_added": 0,
+          "files_modified": 0,
+          "files_deleted": 0,
+          "version": "2.4.6"
+        }
+      },
+      "graph": {
+        "javascript": {
+          "files": 160,
+          "symbols": 43,
+          "functions": 91,
+          "classes": 1,
+          "calls": 21,
+          "calls_per_fn": 0.23,
+          "fn_with_calls": 0.176
+        },
+        "typescript": {
+          "files": 269,
+          "symbols": 1918,
+          "functions": 1437,
+          "classes": 48,
+          "calls": 2548,
+          "calls_per_fn": 1.77,
+          "fn_with_calls": 0.585
+        }
+      },
+      "live": {
+        "model": "sonnet",
+        "effort": "medium",
+        "reps": 3,
+        "isolation": [
+          "reduced"
+        ],
+        "errors": 0,
+        "conditions": {
+          "baseline": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": 0.0,
+            "total_tokens": 22517.5,
+            "fresh_tokens": 3755.5,
+            "total_cost_usd": 0.0263546,
+            "num_turns": 4.0,
+            "wall_seconds": 10.895
+          },
+          "nexus": {
+            "n_tasks": 6,
+            "tasks_correct": 6,
+            "wasted_read_ratio": 0.0,
+            "wasted_read_ratio_iqr": null,
+            "total_tokens": 20761.5,
+            "fresh_tokens": 5925.5,
+            "total_cost_usd": 0.031226999999999998,
+            "num_turns": 2.0,
+            "wall_seconds": 9.649999999999999
+          }
+        }
+      }
+    }
+  }
+}

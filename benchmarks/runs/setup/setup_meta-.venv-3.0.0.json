@@ -1,0 +1,74 @@
+{
+  "flask": {
+    "index_seconds": 33.6,
+    "peak_rss_mb": 382,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 85,
+      "total_symbols": 1632,
+      "total_chunks": 1632,
+      "parse_errors": 0,
+      "graph_nodes": 1750,
+      "graph_relationships": 3450,
+      "time_seconds": 33.045310974121094,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  },
+  "vite": {
+    "index_seconds": 51.1,
+    "peak_rss_mb": 387,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 429,
+      "total_symbols": 1961,
+      "total_chunks": 1961,
+      "parse_errors": 0,
+      "graph_nodes": 2006,
+      "graph_relationships": 4146,
+      "time_seconds": 50.53220891952515,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  },
+  "django": {
+    "index_seconds": 1128.0,
+    "peak_rss_mb": 541,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 3036,
+      "total_symbols": 45957,
+      "total_chunks": 45957,
+      "parse_errors": 0,
+      "graph_nodes": 48181,
+      "graph_relationships": 76126,
+      "time_seconds": 1127.4793589115143,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  },
+  "home-assistant": {
+    "index_seconds": 5368.1,
+    "peak_rss_mb": 1069,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 17744,
+      "total_symbols": 191602,
+      "total_chunks": 191602,
+      "parse_errors": 0,
+      "graph_nodes": 153868,
+      "graph_relationships": 379863,
+      "time_seconds": 5367.564327955246,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  }
+}

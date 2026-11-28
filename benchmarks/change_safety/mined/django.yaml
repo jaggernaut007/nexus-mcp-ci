@@ -1,0 +1,423 @@
+tasks:
+- id: django-3b161e60
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 123fa3a3f38abdb73055acc9a2cbbe3537f9323a
+  commit: 3b161e60964aff99eddcd2627a486d81c1836b3a
+  subject: 'Fixed #37016 -- Avoided propagating invalid arguments from When() to Q().'
+  prompt: '`When()` passes its keyword arguments on to `Q()`, so internal arguments such as `_connector`
+    and `_negated` are accepted by mistake. Reject them: When() raises TypeError with "The following kwargs
+    are invalid: ''_connector'', ''_negated''" (the invalid names, quoted, in order).'
+  test_command: python tests/runtests.py --parallel 1 expressions_case
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: &id001
+    PYTHONPATH: '{project}'
+  acceptance:
+  - tests/expressions_case/tests.py
+  context:
+    must_edit:
+    - django/db/models/expressions.py
+    - django/db/models/query.py
+    - django/db/models/query_utils.py
+    must_see:
+    - tests/expressions_case/tests.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/expressions.py
+  prompt_reviewed: true
+- id: django-3157285e
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 8d326336c5fba4740114fea5294a7b426c96d65c
+  commit: 3157285e27a426530ef571855e0e29c317e210df
+  subject: 'Fixed #27150 -- Made base File objects truthy by default.'
+  prompt: A base `django.core.files.File` object is falsy when it has no name, even when it wraps an open
+    file. Make File objects truthy by default. Keep the current behaviour of the classes that need a name
+    to be meaningful, such as the field file of a model and uploaded files.
+  test_command: python tests/runtests.py --parallel 1 files
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/files/tests.py
+  context:
+    must_edit:
+    - django/core/files/base.py
+    - django/core/files/uploadedfile.py
+    - django/db/models/fields/files.py
+    must_see:
+    - tests/files/tests.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/core/files/base.py
+  prompt_reviewed: true
+- id: django-dc467fdc
+  language: python
+  kind: mined
+  repo: django
+  base_commit: e1bdebc84ee7cacd40b820e862fd504054619403
+  commit: dc467fdc3b5744cec71fab876c23a14013e2510b
+  subject: 'Fixed #36991 -- Raised BadRequest for invalid encodings in Content-Type headers.'
+  prompt: A Content-Type header whose RFC 2231 parameter names an invalid encoding (for example `charset*=BOGUS''%20`)
+    makes request parsing crash with a LookupError. Header parameter parsing must raise ValueError ("Invalid
+    encoding") for it, and the request must turn this into BadRequest with "Invalid Content-Type header.".
+  test_command: python tests/runtests.py --parallel 1 requests_tests utils_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/requests_tests/tests.py
+  - tests/utils_tests/test_http.py
+  context:
+    must_edit:
+    - django/http/request.py
+    - django/utils/http.py
+    must_see:
+    - tests/requests_tests/tests.py
+    - tests/utils_tests/test_http.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 6
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/http/request.py
+  prompt_reviewed: true
+- id: django-61a62be3
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 63c56cda133a85a158502891c40465bc0331d3d9
+  commit: 61a62be313e395ce1265132bfc99f51476fb3c95
+  subject: 'Fixed #37057 -- Adjusted UniqueConstraint handling of UNKNOWN condition.'
+  prompt: A UniqueConstraint with a `condition` is validated wrongly when the condition evaluates to UNKNOWN
+    (a comparison with NULL). An earlier change made the shared check wrap conditions so that UNKNOWN
+    counts as true, which is right for CheckConstraint but wrong for UNIQUE constraints. Make each caller
+    choose how UNKNOWN is handled, so that CheckConstraint keeps its behaviour and UniqueConstraint validation
+    treats UNKNOWN as not matching.
+  test_command: python tests/runtests.py --parallel 1 constraints
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/constraints/tests.py
+  context:
+    must_edit:
+    - django/db/models/constraints.py
+    - django/db/models/query_utils.py
+    must_see:
+    - tests/constraints/tests.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/models/constraints.py
+  prompt_reviewed: true
+- id: django-0f4fff79
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 920b43eb5b40190bb2dbee00773e17307bc699d8
+  commit: 0f4fff79d33b7cc84822e66bd1fc16caf8222e3a
+  subject: 'Fixed #37078 -- Deprecated SHA-1 default for salted_hmac() and base64_hmac() algorithm.'
+  prompt: 'Deprecate the SHA-1 default of the `algorithm` argument of `django.utils.crypto.salted_hmac()`
+    and `django.core.signing.base64_hmac()`. The default changes to ''sha256'' in Django 7.0. A call without
+    an explicit algorithm emits RemovedInDjango70Warning: "The default argument for algorithm in salted_hmac()
+    will change from ''sha1'' to ''sha256'' in Django 7.0. Pass an explicit algorithm to silence this
+    warning." (with base64_hmac() in the text for that function). Django''s own callers must pass the
+    algorithm explicitly, so they emit no warning and keep their current values.'
+  test_command: python tests/runtests.py --parallel 1 signing utils_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/signing/tests.py
+  - tests/utils_tests/test_crypto.py
+  context:
+    must_edit:
+    - django/core/signing.py
+    - django/utils/crypto.py
+    must_see:
+    - django/contrib/auth/base_user.py
+    - django/contrib/auth/tokens.py
+    - tests/signing/tests.py
+    - tests/utils_tests/test_crypto.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 2
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/utils/crypto.py
+  prompt_reviewed: true
+- id: django-d75d57c2
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 7e7e9691c6029f7011179ac5948b917375f3fe4e
+  commit: d75d57c2c06934a65feabd206129b9d1a230a1da
+  subject: 'Fixed #36767 -- Allowed max redirect URL length to be set on HttpResponseRedirect.'
+  prompt: HttpResponseRedirect and HttpResponsePermanentRedirect reject a URL longer than MAX_URL_REDIRECT_LENGTH.
+    Add a `max_length` argument to both, so a caller can set another limit. `None` means the default.
+    A URL over the limit raises DisallowedRedirect with "Unsafe redirect exceeding <n> characters".
+  test_command: python tests/runtests.py --parallel 1 httpwrappers shortcuts
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/httpwrappers/tests.py
+  - tests/shortcuts/tests.py
+  context:
+    must_edit:
+    - django/http/response.py
+    - django/shortcuts.py
+    must_see:
+    - tests/httpwrappers/tests.py
+    - tests/shortcuts/tests.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 10
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/http/response.py
+  prompt_reviewed: true
+- id: django-21c51c26
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 8f0abd228750f2146749260d607279eb96a88c25
+  commit: 21c51c2623a966ba1ad8fd10e36bc8bbec93b70e
+  subject: 'Fixed #37060 -- Propagated AlterField through attname-based to_field references.'
+  prompt: AlterField on a unique field does not change a ForeignKey that references it through its attname
+    with `to_field` (for example to_field="primary_id" for a relation named "primary"). So the column
+    types differ after the migration, also through a chain of relations. Make schema changes find such
+    references by the field they resolve to, not by the raw name, on every backend, SQLite included.
+  test_command: python tests/runtests.py --parallel 1 migrations
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/migrations/test_operations.py
+  context:
+    must_edit:
+    - django/db/backends/base/schema.py
+    - django/db/backends/sqlite3/schema.py
+    must_see:
+    - tests/migrations/test_operations.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 1
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/backends/sqlite3/schema.py
+  prompt_reviewed: true
+- id: django-4bbc27c8
+  language: python
+  kind: mined
+  repo: django
+  base_commit: b5d9dbdf2bba8df4c85cd0db308b3a467d763d02
+  commit: 4bbc27c8686f10f9556cef02dbfa9f5157fbcf56
+  subject: 'Fixed #36492 -- Restored exact boolean lookup against literals on SQLite.'
+  prompt: 'Performance regression on SQLite: a filter such as `filter(flag=True)` on a BooleanField no
+    longer compiles to an explicit `= True` comparison, so SQLite cannot use an index on the column. MySQL
+    already gets the explicit comparison. Use the same logic for every backend that has no native boolean
+    type, instead of special cases for each backend. Backends with a native boolean type must not change.'
+  test_command: python tests/runtests.py --parallel 1 lookup
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/lookup/tests.py
+  context:
+    must_edit:
+    - django/db/backends/base/features.py
+    - django/db/backends/base/operations.py
+    - django/db/backends/mysql/operations.py
+    - django/db/backends/oracle/operations.py
+    - django/db/backends/postgresql/features.py
+    - django/db/models/lookups.py
+    must_see:
+    - django/db/models/expressions.py
+    - tests/lookup/tests.py
+    acceptable: []
+  sites:
+  - file: django/db/backends/mysql/operations.py
+    stale:
+    - \bconditional_expression_supported_in_where_clause\b
+  - file: django/db/backends/oracle/operations.py
+    stale:
+    - \bconditional_expression_supported_in_where_clause\b
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 2
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/db/backends/base/operations.py
+  prompt_reviewed: true
+- id: django-57c8c8b1
+  language: python
+  kind: mined
+  repo: django
+  base_commit: a2348c85fc6c20087935c74cd99340dd4ef2dcdc
+  commit: 57c8c8b107248a3358dd26276ac497c577454011
+  subject: 'Fixed #36984 -- Made inline formset error messages respect delete_confirmation_max_display.'
+  prompt: The ModelAdmin option delete_confirmation_max_display limits the protected related objects listed
+    on the delete confirmation page. The error message of an inline formset that cannot delete a row because
+    of protected related objects ignores it and lists every object. Make that message respect the same
+    limit. The message still starts with "Deleting <verbose name> <object> would require deleting the
+    following protected related objects:".
+  test_command: python tests/runtests.py --parallel 1 admin_inlines modeladmin
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/admin_inlines/admin.py
+  - tests/admin_inlines/models.py
+  - tests/admin_inlines/tests.py
+  - tests/modeladmin/test_checks.py
+  context:
+    must_edit:
+    - django/contrib/admin/checks.py
+    - django/contrib/admin/options.py
+    must_see:
+    - tests/admin_inlines/admin.py
+    - tests/admin_inlines/models.py
+    - tests/admin_inlines/tests.py
+    - tests/modeladmin/test_checks.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 4
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/contrib/admin/checks.py
+  prompt_reviewed: true
+- id: django-67c40758
+  language: python
+  kind: mined
+  repo: django
+  base_commit: 9dce456105e8e182dde6db4774ced79b222a68f9
+  commit: 67c407585ccdc01b76d78e33c082f23d46346747
+  subject: 'Fixed #37183 -- Prevented writing control characters into XML attributes.'
+  prompt: 'The XML generator of Django rejects control characters (not allowed in XML 1.0) in element
+    content, but writes attribute values unchecked, so a feed or a serialized object can produce a document
+    that does not parse. Apply the same check to attribute values. The error is "Control characters are
+    not supported in XML 1.0". The XML serializer must wrap it in a ValueError: "<Model> (pk:<pk>) contains
+    unserializable characters".'
+  test_command: python tests/runtests.py --parallel 1 serializers syndication_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/serializers/test_xml.py
+  - tests/syndication_tests/feeds.py
+  - tests/syndication_tests/tests.py
+  - tests/syndication_tests/urls.py
+  context:
+    must_edit:
+    - django/core/serializers/xml_serializer.py
+    - django/utils/xmlutils.py
+    must_see:
+    - tests/serializers/test_xml.py
+    - tests/syndication_tests/feeds.py
+    - tests/syndication_tests/tests.py
+    - tests/syndication_tests/urls.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 2
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/utils/xmlutils.py
+  prompt_reviewed: true
+- id: django-65a9f141
+  language: python
+  kind: mined
+  repo: django
+  base_commit: f51347964a85bd4881caabf3c736b2c54d75262f
+  commit: 65a9f14196c338d70889bd54753370606b3fb4eb
+  subject: 'Fixed #36864 -- Supported modules and submodules in import_string().'
+  prompt: '`django.utils.module_loading.import_string()` imports an attribute of a module, but it fails
+    when the dotted path names a module or a submodule that is not imported yet. Make it return the module
+    itself for a module path, whether or not it was imported before. A missing attribute still raises
+    ImportError with the message ''Module "<module>" does not define a "<name>" attribute''. Also, a password
+    validator in AUTH_PASSWORD_VALIDATORS whose NAME cannot be imported must raise ImproperlyConfigured:
+    "The module in NAME could not be imported: <name>. Check your AUTH_PASSWORD_VALIDATORS setting.",
+    and one that is not callable: "The configured validator in NAME is not callable: <name>. Check your
+    AUTH_PASSWORD_VALIDATORS setting."'
+  test_command: python tests/runtests.py --parallel 1 auth_tests utils_tests
+  test_python: benchmarks/repos-full/.venv-django/bin/python
+  test_env: *id001
+  acceptance:
+  - tests/auth_tests/test_models.py
+  - tests/auth_tests/test_validators.py
+  - tests/utils_tests/test_module/collision/__init__.py
+  - tests/utils_tests/test_module/collision/collider.py
+  - tests/utils_tests/test_module_loading.py
+  context:
+    must_edit:
+    - django/contrib/auth/password_validation.py
+    - django/db/backends/base/creation.py
+    - django/utils/module_loading.py
+    must_see:
+    - tests/auth_tests/test_models.py
+    - tests/auth_tests/test_validators.py
+    - tests/utils_tests/test_module/collision/__init__.py
+    - tests/utils_tests/test_module/collision/collider.py
+    - tests/utils_tests/test_module_loading.py
+    acceptable: []
+  sites: []
+  gate:
+    ok: true
+    start_safe: false
+    start_failed: 6
+    full_safe: true
+    full_failed: 0
+    full_security: 0
+    partial_safe: false
+    partial_left_out: django/utils/module_loading.py
+  prompt_reviewed: true

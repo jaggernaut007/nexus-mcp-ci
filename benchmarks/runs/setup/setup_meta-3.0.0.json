@@ -1,0 +1,38 @@
+{
+  "django": {
+    "index_seconds": 1362.4,
+    "peak_rss_mb": 795,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 3036,
+      "total_symbols": 45957,
+      "total_chunks": 45957,
+      "parse_errors": 0,
+      "graph_nodes": 48181,
+      "graph_relationships": 76126,
+      "time_seconds": 1357.6349160671234,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  },
+  "home-assistant-core": {
+    "index_seconds": 7353.7,
+    "peak_rss_mb": 1368,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 17744,
+      "total_symbols": 191602,
+      "total_chunks": 191602,
+      "parse_errors": 0,
+      "graph_nodes": 153868,
+      "graph_relationships": 379863,
+      "time_seconds": 7352.634072065353,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  }
+}

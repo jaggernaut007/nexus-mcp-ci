@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nexus-mcp-ci"
+version = "3.0.0"
+description = "Local MCP server for Claude Code, Codex and Cursor: hybrid code search and a call graph, so your coding agent finds the right file with far fewer tokens. Measure it on your repo with `nexus-mcp-ci eval`."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.13"
+authors = [
+    { name = "Shreyas Jagannath" },
+]
+keywords = [
+    "mcp", "mcp-server", "model-context-protocol",
+    "code-search", "semantic-search", "hybrid-search",
+    "code-graph", "code-analysis", "code-intelligence",
+    "vector-search", "bm25", "ai-coding",
+    "tree-sitter", "lancedb", "local-first",
+    "claude-code", "codex", "cursor", "ai-agent", "llm",
+    "token-efficiency", "code-navigation", "rag",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "fastmcp>=3.1,<5",
+    "lancedb>=0.4.0",
+    "onnxruntime>=1.17.0,<1.24.0",  # 1.24.0+ dropped Python 3.10 wheels
+    "tokenizers>=0.20.0",
+    "huggingface-hub>=0.24.0",
+    "numpy>=1.26.0",
+    "tree-sitter==0.21.3",
+    "tree-sitter-languages>=1.10.0",
+    "ast-grep-py>=0.28.0",
+    "rustworkx>=0.15.0",
+    "pathspec>=0.11.0",
+    "watchdog>=3.0.0",
+    "pyarrow>=14.0.0",
+]
+
+[project.urls]
+Homepage = "https://jaggernaut007.github.io/nexus-mcp-ci/"
+Repository = "https://github.com/jaggernaut007/nexus-mcp-ci"
+Documentation = "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/USAGE_GUIDE.md"
+Issues = "https://github.com/jaggernaut007/nexus-mcp-ci/issues"
+Changelog = "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/CHANGELOG.md"
+Evaluate = "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/EVALUATE.md"
+Benchmarks = "https://jaggernaut007.github.io/nexus-mcp-ci/benchmarks.html"
+Privacy = "https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/PRIVACY.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "hypothesis>=6.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.0.0",
+    "tomli>=2.0.0; python_version < '3.11'",
+]
+torch = [
+    # Optional: the model `bge-small-en-torch` (fp32 weights on PyTorch, CPU). About 2 times
+    # faster than the default int8 ONNX model on Apple Silicon. Pulls in PyTorch: on Linux
+    # use the CPU wheel index to avoid the CUDA packages.
+    "sentence-transformers>=3.0.0",
+]
+bench = [
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+nexus-mcp = "nexus_mcp.server:main"
+nexus-mcp-ci = "nexus_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# The routing skill, for the `nexus` condition of `nexus-mcp-ci eval --agent`. One copy in the repo.
+"plugin/skills/nexus-mcp/SKILL.md" = "nexus_mcp/evaluate/data/SKILL.md"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["evals/fixtures", "benchmarks/repos"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# The benchmarks page is an HTML template; its lines follow the HTML, not the 100-column limit.
+"scripts/publish_results.py" = ["E501"]
+# One table row of prose per variable; wrapping the sentences would hide the table.
+"scripts/gen_config_docs.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

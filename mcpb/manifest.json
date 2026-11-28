@@ -1,0 +1,75 @@
+{
+  "manifest_version": "0.4",
+  "name": "nexus-mcp",
+  "display_name": "Nexus-MCP",
+  "version": "3.0.0",
+  "description": "Your coding agent reads less code to find the right file. Local code search and call graph. No API keys, no telemetry.",
+  "long_description": "Nexus-MCP indexes your code on your machine and gives the agent hybrid search, a static call graph and the code of any symbol in one call, so it reads less code: 95% fewer tokens to reach the right file (median of 10 open-source repos). It needs uv. The first start downloads the Python packages and the embedding model, so it takes a few minutes. Free and open source under the MIT licence.",
+  "author": {
+    "name": "Shreyas Jagannath",
+    "url": "https://github.com/jaggernaut007"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jaggernaut007/nexus-mcp-ci"
+  },
+  "homepage": "https://jaggernaut007.github.io/nexus-mcp-ci/",
+  "documentation": "https://github.com/jaggernaut007/nexus-mcp-ci#readme",
+  "support": "https://github.com/jaggernaut007/nexus-mcp-ci/issues",
+  "license": "MIT",
+  "keywords": [
+    "code-search",
+    "code-graph",
+    "semantic-search",
+    "memory",
+    "code-intelligence"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "src/server.py"
+      ],
+      "env": {
+        "NEXUS_STORAGE_DIR": "${HOME}/.nexus-mcp/desktop-index"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "index",
+      "description": "Build or refresh the code index of a project."
+    },
+    {
+      "name": "search",
+      "description": "Find code by meaning or by keyword."
+    },
+    {
+      "name": "find_symbol",
+      "description": "Get the code of functions and classes by name, with callers and callees."
+    },
+    {
+      "name": "graph",
+      "description": "Show who calls a symbol and what breaks if it changes."
+    },
+    {
+      "name": "map",
+      "description": "Give an overview of the project layout."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10,<3.13"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "home-assistant": {
+    "index_seconds": 5367.8,
+    "peak_rss_mb": 1038,
+    "embedding_model": "default",
+    "result": {
+      "total_files": 17744,
+      "total_symbols": 191602,
+      "total_chunks": 191602,
+      "parse_errors": 0,
+      "graph_nodes": 153868,
+      "graph_relationships": 379863,
+      "time_seconds": 5361.329082727432,
+      "files_added": 0,
+      "files_modified": 0,
+      "files_deleted": 0,
+      "version": "2.4.6"
+    }
+  }
+}

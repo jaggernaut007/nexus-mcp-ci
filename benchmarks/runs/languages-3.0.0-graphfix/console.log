@@ -1,0 +1,48 @@
+[corpora] home-assistant already at 5b0d396bd8
+[index] home-assistant with nexus-mcp-ci 2.4.6
+~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/.venv-3.0.0-graphfix/lib/python3.12/site-packages/tree_sitter/__init__.py:36: FutureWarning: Language(path, name) is deprecated. Use Language(ptr, name) instead.
+  warn("{} is deprecated. Use {} instead.".format(old, new), FutureWarning)
+~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/.venv-3.0.0-graphfix/lib/python3.12/site-packages/tree_sitter/__init__.py:36: FutureWarning: Language(path, name) is deprecated. Use Language(ptr, name) instead.
+  warn("{} is deprecated. Use {} instead.".format(old, new), FutureWarning)
+[setup] home-assistant indexed in 5367.8s
+[1/36] ha-concept-event-bus / baseline / rep 1
+    warm-up call for baseline
+[2/36] ha-concept-event-bus / nexus / rep 1
+    warm-up call for nexus
+[3/36] ha-concept-service-call / nexus / rep 1
+[4/36] ha-concept-service-call / baseline / rep 1
+[5/36] ha-impact-async-setup-component / baseline / rep 1
+[6/36] ha-impact-async-setup-component / nexus / rep 1
+[7/36] ha-impact-entity-update-state / nexus / rep 1
+[8/36] ha-impact-entity-update-state / baseline / rep 1
+[9/36] ha-arch-startup-flow / baseline / rep 1
+[10/36] ha-arch-startup-flow / nexus / rep 1
+[11/36] ha-needle-eventbus-fire-line / nexus / rep 1
+[12/36] ha-needle-eventbus-fire-line / baseline / rep 1
+[13/36] ha-concept-event-bus / nexus / rep 2
+[14/36] ha-concept-event-bus / baseline / rep 2
+[15/36] ha-concept-service-call / baseline / rep 2
+[16/36] ha-concept-service-call / nexus / rep 2
+[17/36] ha-impact-async-setup-component / nexus / rep 2
+[18/36] ha-impact-async-setup-component / baseline / rep 2
+[19/36] ha-impact-entity-update-state / baseline / rep 2
+[20/36] ha-impact-entity-update-state / nexus / rep 2
+[21/36] ha-arch-startup-flow / nexus / rep 2
+[22/36] ha-arch-startup-flow / baseline / rep 2
+[23/36] ha-needle-eventbus-fire-line / baseline / rep 2
+[24/36] ha-needle-eventbus-fire-line / nexus / rep 2
+[25/36] ha-concept-event-bus / baseline / rep 3
+[26/36] ha-concept-event-bus / nexus / rep 3
+[27/36] ha-concept-service-call / nexus / rep 3
+[28/36] ha-concept-service-call / baseline / rep 3
+[29/36] ha-impact-async-setup-component / baseline / rep 3
+[30/36] ha-impact-async-setup-component / nexus / rep 3
+[31/36] ha-impact-entity-update-state / nexus / rep 3
+[32/36] ha-impact-entity-update-state / baseline / rep 3
+[33/36] ha-arch-startup-flow / baseline / rep 3
+[34/36] ha-arch-startup-flow / nexus / rep 3
+[35/36] ha-needle-eventbus-fire-line / nexus / rep 3
+[36/36] ha-needle-eventbus-fire-line / baseline / rep 3
+Wrote 36 records to ~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/results/languages-3.0.0-graphfix/home-assistant-live.jsonl
+[home-assistant] done: live
+Wrote ~/dev/nexus-mcp/.claude/worktrees/eval-3-0-0/benchmarks/results/languages-3.0.0-graphfix.json

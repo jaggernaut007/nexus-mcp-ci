@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexus-MCP: code search that cuts coding-agent tokens</title>
+  <meta name="description" content="Local MCP server for Claude Code, Cursor, Codex and any MCP client. Hybrid code search and a code graph: the agent reaches the right file with far fewer tokens. Measured on 12 open-source repos in 10 languages. No API keys, MIT.">
+  <meta name="author" content="Shreyas Jagannath">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://jaggernaut007.github.io/nexus-mcp-ci/">
+  <meta property="og:site_name" content="Nexus-MCP">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jaggernaut007.github.io/nexus-mcp-ci/">
+  <meta property="og:title" content="Nexus-MCP: code search that cuts coding-agent tokens">
+  <meta property="og:description" content="Your coding agent reads less code to find the right file. Measured on 12 open-source repos in 10 languages. Local, no API keys, MIT.">
+  <meta property="og:image" content="https://jaggernaut007.github.io/nexus-mcp-ci/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nexus-MCP: your coding agent reads less code to find the right file. 95% fewer tokens to the right file.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nexus-MCP: code search that cuts coding-agent tokens">
+  <meta name="twitter:description" content="Your coding agent reads less code to find the right file. Local, no API keys, MIT.">
+  <meta name="twitter:image" content="https://jaggernaut007.github.io/nexus-mcp-ci/og.png">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#website",
+      "url": "https://jaggernaut007.github.io/nexus-mcp-ci/",
+      "name": "Nexus-MCP",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#author" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#author",
+      "name": "Shreyas Jagannath",
+      "url": "https://github.com/jaggernaut007",
+      "sameAs": ["https://github.com/jaggernaut007"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#software",
+      "name": "Nexus-MCP",
+      "alternateName": ["nexus-mcp-ci", "Nexus MCP"],
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Model Context Protocol server",
+      "operatingSystem": "macOS, Linux, Windows",
+      "programmingLanguage": "Python",
+      "description": "A local MCP server that gives AI coding agents hybrid code search, symbol lookup with code and a static call graph, so the agent reaches the right file with fewer tokens. No API keys.",
+      "url": "https://jaggernaut007.github.io/nexus-mcp-ci/",
+      "downloadUrl": "https://pypi.org/project/nexus-mcp-ci/",
+      "installUrl": "https://pypi.org/project/nexus-mcp-ci/",
+      "codeRepository": "https://github.com/jaggernaut007/nexus-mcp-ci",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "author": { "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#author" },
+      "softwareVersion": "3.0.0",
+      "keywords": "MCP server, Model Context Protocol, AI coding agent, Claude Code, code search, token efficiency, code graph, local-first",
+      "sameAs": [
+        "https://github.com/jaggernaut007/nexus-mcp-ci",
+        "https://pypi.org/project/nexus-mcp-ci/",
+        "https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://jaggernaut007.github.io/nexus-mcp-ci/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Nexus-MCP?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Nexus-MCP is a local Model Context Protocol (MCP) server for AI coding agents. It indexes your code and answers questions about it with hybrid search, symbol lookup and a static call graph. The agent gets the code it needs in one call instead of a series of grep and file reads, so it uses fewer tokens. It runs on your machine and needs no API keys." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I test Nexus-MCP on my own code before I install it?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Run uvx --python 3.12 nexus-mcp-ci eval in your project folder. It compares Nexus-MCP with Grep and Read on about 30 questions made from your code, offline and with no LLM calls, and prints a verdict: Strong fit, Likely fit or Weak fit. For the real agent cost, nexus-mcp-ci eval --agent claude runs a paid A/B with your own Claude Code login after it shows the cost." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Nexus-MCP lower token use for every project?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not for every project. The saving is large on code the model does not know and small on code it knows from training, and on a tiny project Grep and Read win. The results table on this page shows every repo we measured, including the ones where Nexus-MCP used more tokens." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does my code leave my machine?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Parsing, embeddings and the index all run locally. Nexus-MCP sends no code to any service, has no telemetry and needs no API keys. The embedding model downloads once; set NEXUS_OFFLINE=1 after that. Only the opt-in eval --agent and eval share commands send anything, and both ask first." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which agents and languages does it work with?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Any MCP client that supports the stdio transport, including Claude Code, Claude Desktop, Codex, Cursor, VS Code, Cline, Windsurf and Gemini CLI. Search, symbols and the call graph cover Python, TypeScript, JavaScript, Go, Java, Rust, C, C++, C# and PHP. Search covers more than 25 languages." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Nexus-MCP compare with Serena and claude-context?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Serena finds code through language servers and can edit code. claude-context runs hybrid search over a vector database with an embedding provider. Nexus-MCP is read only and fully local: hybrid search in a local index with a local embedding model, and a static call graph for ten languages. Measure it on your own repository with nexus-mcp-ci eval instead of relying on any comparison." }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Nexus-MCP home">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+        <span>Nexus-MCP</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#results">Results</a>
+        <a href="#how">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-quiet gh" href="https://github.com/jaggernaut007/nexus-mcp-ci" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>Star on GitHub</span>
+        <span class="stars" data-stars hidden></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Your coding agent reads less code to find the right file.</h1>
+          <p class="lede">Nexus-MCP is a local MCP server for Claude Code, Codex, Cursor and any MCP client. The agent asks one question in plain words and gets the code back, instead of a tour of grep and file reads. Same answers, fewer tokens.</p>
+          <div class="cmd" role="group" aria-label="Install command">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>uvx --python 3.12 nexus-mcp-ci setup</code>
+            <button class="copy" data-copy="uvx --python 3.12 nexus-mcp-ci setup" aria-label="Copy the install command">Copy</button>
+          </div>
+          <p class="hero-sub">Finds your MCP clients and asks before it writes. Not sure yet? <a href="#try">Measure it on your own code first</a>, free and offline.</p>
+          <ul class="hero-facts">
+            <li>Runs on your machine</li>
+            <li>No API keys</li>
+            <li>MIT licence</li>
+            <li data-downloads hidden><a href="https://pepy.tech/projects/nexus-mcp-ci" rel="noopener"><span data-downloads-count></span> downloads</a></li>
+          </ul>
+        </div>
+
+        <figure class="trace" aria-labelledby="trace-title">
+          <figcaption id="trace-title">
+            <span class="trace-title">Tokens an agent reads to reach the right file</span>
+            <span class="trace-key"><span class="key key-grep"></span>Grep and Read <span class="key key-nexus"></span>Nexus-MCP</span>
+          </figcaption>
+          <!-- Generated from benchmarks/published/results.json by scripts/publish_results.py. -->
+          <!-- hero:start -->
+<p class="trace-claim"><strong>95% fewer tokens</strong> and <strong>9× faster search</strong>, median of 10 repos in 10 languages. Pick a language:</p><div class="trace-tabs" role="tablist" aria-label="Language"><button role="tab" id="trace-tab-flask" aria-controls="trace-flask" aria-selected="true">Python</button><button role="tab" id="trace-tab-vite" aria-controls="trace-vite" aria-selected="false" tabindex="-1">TypeScript</button><button role="tab" id="trace-tab-webpack" aria-controls="trace-webpack" aria-selected="false" tabindex="-1">JavaScript</button><button role="tab" id="trace-tab-commons-lang" aria-controls="trace-commons-lang" aria-selected="false" tabindex="-1">Java</button><button role="tab" id="trace-tab-newtonsoft-json" aria-controls="trace-newtonsoft-json" aria-selected="false" tabindex="-1">C#</button><button role="tab" id="trace-tab-laravel" aria-controls="trace-laravel" aria-selected="false" tabindex="-1">PHP</button><button role="tab" id="trace-tab-chromium-base" aria-controls="trace-chromium-base" aria-selected="false" tabindex="-1">C++</button><button role="tab" id="trace-tab-prometheus" aria-controls="trace-prometheus" aria-selected="false" tabindex="-1">Go</button><button role="tab" id="trace-tab-redis" aria-controls="trace-redis" aria-selected="false" tabindex="-1">C</button><button role="tab" id="trace-tab-tokio" aria-controls="trace-tokio" aria-selected="false" tabindex="-1">Rust</button></div><div class="trace-panel" role="tabpanel" id="trace-flask" aria-labelledby="trace-tab-flask"><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>26,720</strong> tokens</span><span>108 ms</span><span>right file first 20%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:5.2%"></div><p class="lane-stats"><span><strong>1,388</strong> tokens</span><span>23 ms</span><span>right file first 93%</span></p></div><p class="trace-source">pallets/flask, 83 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-vite" aria-labelledby="trace-tab-vite" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>16,520</strong> tokens</span><span>159 ms</span><span>right file first 43%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:7.8%"></div><p class="lane-stats"><span><strong>1,286</strong> tokens</span><span>25 ms</span><span>right file first 83%</span></p></div><p class="trace-source">vitejs/vite, 429 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-webpack" aria-labelledby="trace-tab-webpack" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>25,634</strong> tokens</span><span>564 ms</span><span>right file first 37%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:4.9%"></div><p class="lane-stats"><span><strong>1,251</strong> tokens</span><span>34 ms</span><span>right file first 67%</span></p></div><p class="trace-source">webpack/webpack, 822 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-commons-lang" aria-labelledby="trace-tab-commons-lang" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>48,176</strong> tokens</span><span>201 ms</span><span>right file first 23%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:2.6%"></div><p class="lane-stats"><span><strong>1,241</strong> tokens</span><span>31 ms</span><span>right file first 87%</span></p></div><p class="trace-source">apache/commons-lang, 264 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-newtonsoft-json" aria-labelledby="trace-tab-newtonsoft-json" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>14,004</strong> tokens</span><span>154 ms</span><span>right file first 23%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:11.0%"></div><p class="lane-stats"><span><strong>1,547</strong> tokens</span><span>25 ms</span><span>right file first 73%</span></p></div><p class="trace-source">JamesNK/Newtonsoft.Json, 242 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-laravel" aria-labelledby="trace-tab-laravel" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>13,479</strong> tokens</span><span>712 ms</span><span>right file first 50%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:8.1%"></div><p class="lane-stats"><span><strong>1,086</strong> tokens</span><span>39 ms</span><span>right file first 83%</span></p></div><p class="trace-source">laravel/framework, 1,751 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-chromium-base" aria-labelledby="trace-tab-chromium-base" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>19,768</strong> tokens</span><span>1,851 ms</span><span>right file first 43%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:6.3%"></div><p class="lane-stats"><span><strong>1,243</strong> tokens</span><span>88 ms</span><span>right file first 80%</span></p></div><p class="trace-source">chromium/chromium, 3,641 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-prometheus" aria-labelledby="trace-tab-prometheus" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>41,034</strong> tokens</span><span>600 ms</span><span>right file first 40%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:2.9%"></div><p class="lane-stats"><span><strong>1,195</strong> tokens</span><span>24 ms</span><span>right file first 83%</span></p></div><p class="trace-source">prometheus/prometheus, 201 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-redis" aria-labelledby="trace-tab-redis" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>37,139</strong> tokens</span><span>331 ms</span><span>right file first 40%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:2.7%"></div><p class="lane-stats"><span><strong>988</strong> tokens</span><span>34 ms</span><span>right file first 87%</span></p></div><p class="trace-source">redis/redis, 229 files, 30 questions, median per question.</p></div><div class="trace-panel" role="tabpanel" id="trace-tokio" aria-labelledby="trace-tab-tokio" hidden><div class="lane lane-grep"><p class="lane-name">Grep and Read</p><div class="bar" style="--w:100%"></div><p class="lane-stats"><span><strong>21,138</strong> tokens</span><span>215 ms</span><span>right file first 33%</span></p></div><div class="lane lane-nexus"><p class="lane-name">Nexus-MCP</p><div class="bar" style="--w:3.9%"></div><p class="lane-stats"><span><strong>830</strong> tokens</span><span>27 ms</span><span>right file first 93%</span></p></div><p class="trace-source">tokio-rs/tokio, 381 files, 30 questions, median per question.</p></div>
+          <!-- hero:end -->
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Measured on 12 open-source repos</h2>
+          <p>Each repo is pinned to one commit. The baseline is the agent's own Grep and Read, with the same model, prompt and tools. Losses are shown, not hidden.</p>
+        </div>
+        <div class="results-body">
+          <!-- Generated from benchmarks/published/results.json by scripts/publish_results.py. -->
+          <!-- results:start -->
+<div class="results-summary">
+  <p><strong>95%</strong> fewer tokens to reach the right file, median of 10 repos (89% to 97%).</p>
+  <p><strong>9×</strong> faster search than Grep and Read, median (5× to 25×).</p>
+  <p><strong>8 of 11</strong> repos cost less per task in live Claude Code runs, with 64 of 66 tasks correct against 61.</p>
+</div>
+<h3 id="offline-title">Find the right file <span>offline check, no LLM</span></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-labelledby="offline-title"><table class="bench"><thead><tr><th rowspan="2" scope="col">Language</th><th rowspan="2" scope="col">Repo</th><th colspan="2" scope="colgroup">Right file first</th><th colspan="2" scope="colgroup">Tokens to the right file</th><th colspan="2" scope="colgroup">Search time</th></tr><tr><th scope="col" class="base">Grep</th><th scope="col">Nexus</th><th scope="col" class="base">Grep</th><th scope="col">Nexus</th><th scope="col" class="base">Grep</th><th scope="col">Nexus</th></tr></thead><tbody><tr><th scope="row">Python</th><td class="repo"><a href="https://github.com/pallets/flask" rel="noopener">pallets/<wbr>flask</a><span>83 files</span></td><td class="base">20%</td><td class="win">93%</td><td class="base">26,720</td><td class="win">1,388</td><td class="base">108 ms</td><td class="win">23 ms</td></tr><tr><th scope="row">TypeScript</th><td class="repo"><a href="https://github.com/vitejs/vite" rel="noopener">vitejs/<wbr>vite</a><span>429 files</span></td><td class="base">43%</td><td class="win">83%</td><td class="base">16,520</td><td class="win">1,286</td><td class="base">159 ms</td><td class="win">25 ms</td></tr><tr><th scope="row">JavaScript</th><td class="repo"><a href="https://github.com/webpack/webpack" rel="noopener">webpack/<wbr>webpack</a><span>822 files</span></td><td class="base">37%</td><td class="win">67%</td><td class="base">25,634</td><td class="win">1,251</td><td class="base">564 ms</td><td class="win">34 ms</td></tr><tr><th scope="row">Java</th><td class="repo"><a href="https://github.com/apache/commons-lang" rel="noopener">apache/<wbr>commons-lang</a><span>264 files</span></td><td class="base">23%</td><td class="win">87%</td><td class="base">48,176</td><td class="win">1,241</td><td class="base">201 ms</td><td class="win">31 ms</td></tr><tr><th scope="row">C#</th><td class="repo"><a href="https://github.com/JamesNK/Newtonsoft.Json" rel="noopener">JamesNK/<wbr>Newtonsoft.Json</a><span>242 files</span></td><td class="base">23%</td><td class="win">73%</td><td class="base">14,004</td><td class="win">1,547</td><td class="base">154 ms</td><td class="win">25 ms</td></tr><tr><th scope="row">PHP</th><td class="repo"><a href="https://github.com/laravel/framework" rel="noopener">laravel/<wbr>framework</a><span>1,751 files</span></td><td class="base">50%</td><td class="win">83%</td><td class="base">13,479</td><td class="win">1,086</td><td class="base">712 ms</td><td class="win">39 ms</td></tr><tr><th scope="row">C++</th><td class="repo"><a href="https://chromium.googlesource.com/chromium/src" rel="noopener">chromium/<wbr>chromium</a><span>3,641 files</span></td><td class="base">43%</td><td class="win">80%</td><td class="base">19,768</td><td class="win">1,243</td><td class="base">1,851 ms</td><td class="win">88 ms</td></tr><tr><th scope="row">Go</th><td class="repo"><a href="https://github.com/prometheus/prometheus" rel="noopener">prometheus/<wbr>prometheus</a><span>201 files</span></td><td class="base">40%</td><td class="win">83%</td><td class="base">41,034</td><td class="win">1,195</td><td class="base">600 ms</td><td class="win">24 ms</td></tr><tr><th scope="row">C</th><td class="repo"><a href="https://github.com/redis/redis" rel="noopener">redis/<wbr>redis</a><span>229 files</span></td><td class="base">40%</td><td class="win">87%</td><td class="base">37,139</td><td class="win">988</td><td class="base">331 ms</td><td class="win">34 ms</td></tr><tr><th scope="row">Rust</th><td class="repo"><a href="https://github.com/tokio-rs/tokio" rel="noopener">tokio-rs/<wbr>tokio</a><span>381 files</span></td><td class="base">33%</td><td class="win">93%</td><td class="base">21,138</td><td class="win">830</td><td class="base">215 ms</td><td class="win">27 ms</td></tr></tbody></table></div>
+<h3 id="live-title">Answer the question <span>live Claude Code runs, 6 tasks × 3 runs, median per task</span></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-labelledby="live-title"><table class="bench"><thead><tr><th rowspan="2" scope="col">Language</th><th rowspan="2" scope="col">Repo</th><th colspan="2" scope="colgroup">Tokens per task</th><th colspan="2" scope="colgroup">Cost per task</th><th colspan="2" scope="colgroup">Turns</th><th colspan="2" scope="colgroup">Correct</th></tr><tr><th scope="col" class="base">Grep</th><th scope="col">Nexus</th><th scope="col" class="base">Grep</th><th scope="col">Nexus</th><th scope="col" class="base">Grep</th><th scope="col">Nexus</th><th scope="col" class="base">Grep</th><th scope="col">Nexus</th></tr></thead><tbody><tr><th scope="row">Python</th><td class="repo"><a href="https://github.com/home-assistant/core" rel="noopener">home-assistant/<wbr>core</a><span>build 2.4.1</span></td><td class="base">65,990</td><td class="win">42,458<small>−36%</small></td><td class="base">$0.050</td><td class="win">$0.037<small>−27%</small></td><td class="base">7</td><td>3</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">Python</th><td class="repo"><a href="https://github.com/django/django" rel="noopener">django/<wbr>django</a><span>build 2.4.1</span></td><td class="base">45,102</td><td class="win">41,916<small>−7%</small></td><td class="base">$0.048</td><td class="win">$0.035<small>−26%</small></td><td class="base">5.5</td><td>2.5</td><td class="base">5/6</td><td>6/6</td></tr><tr><th scope="row">TypeScript</th><td class="repo"><a href="https://github.com/vitejs/vite" rel="noopener">vitejs/<wbr>vite</a><span>build 2.4.0</span></td><td class="base">69,790</td><td class="win">52,411<small>−25%</small></td><td class="base">$0.059</td><td class="win">$0.046<small>−22%</small></td><td class="base">5.5</td><td>4</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">JavaScript</th><td class="repo"><a href="https://github.com/webpack/webpack" rel="noopener">webpack/<wbr>webpack</a><span>build 2.4.0</span></td><td class="base">100,320</td><td class="win">74,638<small>−26%</small></td><td class="base">$0.077</td><td class="win">$0.068<small>−11%</small></td><td class="base">6</td><td>4.5</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">Java</th><td class="repo"><a href="https://github.com/apache/commons-lang" rel="noopener">apache/<wbr>commons-lang</a><span>build 2.2.2+11cfccc</span></td><td class="base">50,448</td><td class="win">32,862<small>−35%</small></td><td class="base">$0.044</td><td class="win">$0.022<small>−49%</small></td><td class="base">4.5</td><td>2</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">C#</th><td class="repo"><a href="https://github.com/JamesNK/Newtonsoft.Json" rel="noopener">JamesNK/<wbr>Newtonsoft.Json</a><span>build 2.2.2+11cfccc</span></td><td class="base">41,929</td><td class="even">42,139<small>+1%</small></td><td class="base">$0.030</td><td class="even">$0.030<small>+1%</small></td><td class="base">3</td><td>2.5</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">PHP</th><td class="repo"><a href="https://github.com/laravel/framework" rel="noopener">laravel/<wbr>framework</a><span>build 2.2.2+11cfccc</span></td><td class="base">52,919</td><td class="even">51,994<small>−2%</small></td><td class="base">$0.051</td><td class="win">$0.039<small>−24%</small></td><td class="base">5</td><td>3</td><td class="base">5/6</td><td>5/6</td></tr><tr><th scope="row">C++</th><td class="repo"><a href="https://chromium.googlesource.com/chromium/src" rel="noopener">chromium/<wbr>chromium</a><span>build 2.2.2+0430f01</span></td><td class="base">70,495</td><td class="win">60,622<small>−14%</small></td><td class="base">$0.065</td><td class="win">$0.055<small>−16%</small></td><td class="base">6.5</td><td>4.5</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">Go</th><td class="repo"><a href="https://github.com/prometheus/prometheus" rel="noopener">prometheus/<wbr>prometheus</a><span>build 2.2.2+e5a9d9a</span></td><td class="base">52,014</td><td class="win">45,214<small>−13%</small></td><td class="base">$0.047</td><td class="win">$0.037<small>−22%</small></td><td class="base">4.5</td><td>2.5</td><td class="base">5/6</td><td>6/6</td></tr><tr><th scope="row">C</th><td class="repo"><a href="https://github.com/redis/redis" rel="noopener">redis/<wbr>redis</a><span>build 2.2.2+e5a9d9a</span></td><td class="base">41,752</td><td class="loss">50,578<small>+21%</small></td><td class="base">$0.031</td><td class="even">$0.030<small>−3%</small></td><td class="base">3.5</td><td>3</td><td class="base">6/6</td><td>6/6</td></tr><tr><th scope="row">Rust</th><td class="repo"><a href="https://github.com/tokio-rs/tokio" rel="noopener">tokio-rs/<wbr>tokio</a><span>build 2.2.2+0430f01</span></td><td class="base">41,188</td><td class="loss">61,816<small>+50%</small></td><td class="base">$0.029</td><td class="loss">$0.041<small>+42%</small></td><td class="base">3.5</td><td>4.5</td><td class="base">4/6</td><td>5/6</td></tr></tbody></table></div>
+<p class="results-note">Not there yet: C (redis/redis, +21% tokens, build 2.2.2+e5a9d9a) and Rust (tokio-rs/tokio, +50% tokens, build 2.2.2+0430f01). These runs are older; a rerun on the current build is pending. Each row is the latest run of that repo. The same code can vary by about 20% in cost with 3 runs per task (measured 2026-10-28). <a href="benchmarks.html">Every number, the build of each row and the method</a>.</p>
+          <!-- results:end -->
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how">
+      <div class="wrap how-grid">
+        <div>
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li>
+              <h3>Index once</h3>
+              <p>The first call parses your code with tree-sitter and ast-grep, embeds each function and class with a local model, and stores it in <code>.nexus/</code>. A file watcher keeps the index current after each save.</p>
+            </li>
+            <li>
+              <h3>Ask in plain words</h3>
+              <p><code>search</code> combines meaning and keywords. Its top results carry their whole code, so the agent does not open the file again.</p>
+            </li>
+            <li>
+              <h3>Follow the structure</h3>
+              <p><code>find_symbol</code> returns the code of several names in one call, with callers and callees. <code>graph</code> gives the blast radius before a change.</p>
+            </li>
+          </ol>
+        </div>
+        <figure class="session" aria-label="Example agent session">
+          <pre><code><span class="c"># "Where do we retry failed charges?"</span>
+<span class="k">search</span>(<span class="s">"how failed charges are retried"</span>)
+<span class="o">billing/retry.py:42     schedule_retry()   whole code</span>
+<span class="o">billing/webhooks.py:18  on_charge_failed()</span>
+
+<span class="c"># Two names, one call</span>
+<span class="k">find_symbol</span>(<span class="s">"schedule_retry, RetryJob"</span>)
+<span class="o">billing/retry.py:42-61  def schedule_retry(charge, attempt)</span>
+<span class="o">  callers: on_charge_failed</span>
+<span class="o">billing/jobs.py:8       class RetryJob, outline of 4 methods</span>
+
+<span class="c"># Before the refactor</span>
+<span class="k">graph</span>(<span class="s">"schedule_retry"</span>, direction=<span class="s">"callers"</span>, transitive=<span class="k">True</span>)
+<span class="o">6 callers in 3 files (static edges: a lower bound)</span></code></pre>
+          <figcaption>Illustrative output. Real results depend on your code.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="tools">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What your agent gets</h2>
+          <p>Five tools by default. Each one replaces several grep and read calls. The server tells the agent which tool answers which question when it connects.</p>
+        </div>
+        <dl class="tools">
+          <div><dt><code>search</code></dt><dd>"Where is", "how does". Hybrid search with the whole code of the top results.</dd></div>
+          <div><dt><code>find_symbol</code></dt><dd>Names you know. The code of each, with callers and callees. Long classes come back as an outline.</dd></div>
+          <div><dt><code>graph</code></dt><dd>Who calls this, and what breaks if it changes.</dd></div>
+          <div><dt><code>map</code></dt><dd>Layers, entry points and hub symbols of an unfamiliar repo.</dd></div>
+          <div><dt><code>index</code></dt><dd>The first call in a project. Incremental after that, multi-folder for monorepos.</dd></div>
+        </dl>
+        <p class="tools-more">Set <code>NEXUS_EXTRA_TOOLS=all</code> for <code>memory</code> (decisions that last across sessions), <code>analyze</code> (complexity and code smells) and <code>status</code>. Keep your agent's own grep for exact names you can type.</p>
+        <p class="tools-more">Call graph for Python, TypeScript, JavaScript, Go, Java, Rust, C, C++, C# and PHP. Search for 25+ languages.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Install in a minute</h2>
+          <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/" rel="noopener">uv</a>. Every route runs the same server.</p>
+        </div>
+        <div class="install">
+          <div class="tabs" role="tablist" aria-label="Install route">
+            <button role="tab" aria-selected="true" aria-controls="tab-setup" id="t-setup">Any client</button>
+            <button role="tab" aria-selected="false" aria-controls="tab-plugin" id="t-plugin" tabindex="-1">Claude Code plugin</button>
+            <button role="tab" aria-selected="false" aria-controls="tab-editor" id="t-editor" tabindex="-1">Cursor and VS Code</button>
+            <button role="tab" aria-selected="false" aria-controls="tab-desktop" id="t-desktop" tabindex="-1">Claude Desktop</button>
+            <button role="tab" aria-selected="false" aria-controls="tab-hand" id="t-hand" tabindex="-1">By hand</button>
+          </div>
+          <div class="panel" role="tabpanel" id="tab-setup" aria-labelledby="t-setup">
+            <div class="cmd"><span class="prompt" aria-hidden="true">$</span><code>uvx --python 3.12 nexus-mcp-ci setup</code><button class="copy" data-copy="uvx --python 3.12 nexus-mcp-ci setup" aria-label="Copy">Copy</button></div>
+            <p>Finds Claude Code, Codex, Cursor, VS Code, Cline, Windsurf, Gemini CLI and Claude Desktop, shows each change and asks first. <code>--dry-run</code> shows the changes only; <code>--uninstall</code> removes them. Or tell your agent: "Install Nexus-MCP from github.com/jaggernaut007/nexus-mcp-ci".</p>
+          </div>
+          <div class="panel" role="tabpanel" id="tab-plugin" aria-labelledby="t-plugin" hidden>
+            <pre class="block"><code>/plugin marketplace add jaggernaut007/nexus-mcp-ci
+/plugin install nexus-mcp@nexus-mcp</code><button class="copy" data-copy="/plugin marketplace add jaggernaut007/nexus-mcp-ci&#10;/plugin install nexus-mcp@nexus-mcp" aria-label="Copy">Copy</button></pre>
+            <p>The plugin registers the server and a short skill that tells the agent when to use each tool. Use the plugin or <code>setup</code>, not both.</p>
+          </div>
+          <div class="panel" role="tabpanel" id="tab-editor" aria-labelledby="t-editor" hidden>
+            <p class="links"><a class="btn btn-quiet" href="cursor://anysphere.cursor-deeplink/mcp/install?name=nexus-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLXB5dGhvbiIsIjMuMTIiLCJuZXh1cy1tY3AtY2kiXX0=">Add to Cursor</a> <a class="btn btn-quiet" href="https://vscode.dev/redirect/mcp/install?name=nexus-mcp&amp;config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--python%22%2C%223.12%22%2C%22nexus-mcp-ci%22%5D%7D" rel="noopener">Add to VS Code</a></p>
+            <p>One click each. Both run <code>uvx --python 3.12 nexus-mcp-ci</code>.</p>
+          </div>
+          <div class="panel" role="tabpanel" id="tab-desktop" aria-labelledby="t-desktop" hidden>
+            <p>Download <code>nexus-mcp.mcpb</code> from the <a href="https://github.com/jaggernaut007/nexus-mcp-ci/releases/latest" rel="noopener">latest release</a> and open it. Claude Desktop installs the server.</p>
+          </div>
+          <div class="panel" role="tabpanel" id="tab-hand" aria-labelledby="t-hand" hidden>
+            <div class="cmd"><span class="prompt" aria-hidden="true">$</span><code>claude mcp add nexus-mcp -- uvx --python 3.12 nexus-mcp-ci</code><button class="copy" data-copy="claude mcp add nexus-mcp -- uvx --python 3.12 nexus-mcp-ci" aria-label="Copy">Copy</button></div>
+            <pre class="block"><code>{
+  "mcpServers": {
+    "nexus-mcp": { "command": "uvx", "args": ["--python", "3.12", "nexus-mcp-ci"] }
+  }
+}</code><button class="copy" data-copy='{&#10;  "mcpServers": {&#10;    "nexus-mcp": { "command": "uvx", "args": ["--python", "3.12", "nexus-mcp-ci"] }&#10;  }&#10;}' aria-label="Copy">Copy</button></pre>
+            <p>Any client that speaks MCP over stdio takes this config. Docker and GitHub Actions: <a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/DISTRIBUTION.md" rel="noopener">every channel</a>.</p>
+          </div>
+        </div>
+
+        <div class="try" id="try">
+          <div>
+            <h3>Measure it on your code first</h3>
+            <p>About 30 questions made from your project, Grep and Read against Nexus-MCP. Free, offline, no LLM. You get a verdict: Strong fit, Likely fit or Weak fit. On a tiny project Grep and Read win, and the report says so.</p>
+          </div>
+          <div class="cmd"><span class="prompt" aria-hidden="true">$</span><code>uvx --python 3.12 nexus-mcp-ci eval</code><button class="copy" data-copy="uvx --python 3.12 nexus-mcp-ci eval" aria-label="Copy the evaluate command">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap privacy-grid">
+        <div>
+          <h2>Your code stays on your machine</h2>
+          <p>The server makes no network calls and has no telemetry. Two downloads come in once: the package and the embedding model. Nothing goes out unless you run one of two opt-in commands, and both ask first.</p>
+          <ul class="plain-list">
+            <li><code>nexus-mcp-ci data where</code> lists every stored file.</li>
+            <li><code>nexus-mcp-ci data clear</code> removes them.</li>
+            <li>About 90 MB of memory idle, about 270 MB with the model loaded.</li>
+          </ul>
+          <p><a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/PRIVACY.md" rel="noopener">Every flow and storage location</a></p>
+        </div>
+        <figure class="flow">
+          <svg viewBox="0 0 400 440" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">Nexus-MCP data flow</title>
+            <desc id="flow-desc">PyPI and Hugging Face send the package and the embedding model once. On your machine, Nexus-MCP reads your code, keeps its index in .nexus, and talks to your agent over stdio. Only eval --agent sends prompts and code to Anthropic or OpenAI, and only eval share posts numbers to a GitHub issue, each after a yes.</desc>
+            <defs>
+              <marker id="flow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="flow-head"/></marker>
+              <marker id="flow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="flow-head-out"/></marker>
+            </defs>
+            <rect class="flow-ext" x="10" y="10" width="180" height="46" rx="8"/>
+            <text class="flow-name" x="100" y="30" text-anchor="middle">PyPI</text>
+            <text class="flow-note" x="100" y="47" text-anchor="middle">the package, once</text>
+            <rect class="flow-ext" x="210" y="10" width="180" height="46" rx="8"/>
+            <text class="flow-name" x="300" y="30" text-anchor="middle">Hugging Face</text>
+            <text class="flow-note" x="300" y="47" text-anchor="middle">the model, once</text>
+            <line class="flow-line" x1="100" y1="58" x2="100" y2="86" marker-end="url(#flow-in)"/>
+            <line class="flow-line" x1="300" y1="58" x2="300" y2="86" marker-end="url(#flow-in)"/>
+            <rect class="flow-machine" x="10" y="88" width="380" height="232" rx="12"/>
+            <text class="flow-label" x="26" y="110">Your machine</text>
+            <rect class="flow-box" x="50" y="124" width="300" height="40" rx="8"/>
+            <text class="flow-name" x="200" y="149" text-anchor="middle">Your code</text>
+            <line class="flow-line" x1="200" y1="166" x2="200" y2="186" marker-end="url(#flow-in)"/>
+            <text class="flow-note" x="212" y="181">read</text>
+            <rect class="flow-box flow-core" x="50" y="188" width="300" height="48" rx="8"/>
+            <text class="flow-name" x="200" y="208" text-anchor="middle">Nexus-MCP server</text>
+            <text class="flow-note" x="200" y="226" text-anchor="middle">index and graph in .nexus/</text>
+            <line class="flow-line" x1="200" y1="238" x2="200" y2="258" marker-start="url(#flow-in)" marker-end="url(#flow-in)"/>
+            <text class="flow-note" x="212" y="253">stdio</text>
+            <rect class="flow-box" x="50" y="260" width="300" height="44" rx="8"/>
+            <text class="flow-name" x="200" y="281" text-anchor="middle">Your agent</text>
+            <text class="flow-note" x="200" y="297" text-anchor="middle">Claude Code, Codex, Cursor</text>
+            <line class="flow-line flow-optin" x1="100" y1="322" x2="100" y2="350" marker-end="url(#flow-out)"/>
+            <line class="flow-line flow-optin" x1="300" y1="322" x2="300" y2="350" marker-end="url(#flow-out)"/>
+            <rect class="flow-ext flow-optin" x="10" y="352" width="180" height="46" rx="8"/>
+            <text class="flow-name" x="100" y="372" text-anchor="middle">Anthropic or OpenAI</text>
+            <text class="flow-note" x="100" y="389" text-anchor="middle">eval --agent only</text>
+            <rect class="flow-ext flow-optin" x="210" y="352" width="180" height="46" rx="8"/>
+            <text class="flow-name" x="300" y="372" text-anchor="middle">GitHub issue</text>
+            <text class="flow-note" x="300" y="389" text-anchor="middle">eval share, numbers only</text>
+            <line class="flow-line" x1="20" y1="424" x2="48" y2="424"/>
+            <text class="flow-note" x="56" y="428">downloaded once</text>
+            <line class="flow-line flow-optin" x1="200" y1="424" x2="228" y2="424"/>
+            <text class="flow-note" x="236" y="428">opt-in, asks first</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="faq">
+      <div class="wrap faq-grid">
+        <h2>Questions</h2>
+        <div class="faq-list">
+          <details>
+            <summary>What is Nexus-MCP?</summary>
+            <p>A local Model Context Protocol (MCP) server for AI coding agents. It indexes your code and answers questions about it with hybrid search, symbol lookup and a static call graph. The agent gets the code it needs in one call instead of a series of grep and file reads, so it uses fewer tokens. It runs on your machine and needs no API keys.</p>
+          </details>
+          <details>
+            <summary>How do I test Nexus-MCP on my own code before I install it?</summary>
+            <p>Run <code>uvx --python 3.12 nexus-mcp-ci eval</code> in your project folder. It compares Nexus-MCP with Grep and Read on about 30 questions made from your code, offline and with no LLM calls, and prints a verdict: Strong fit, Likely fit or Weak fit. For the real agent cost, <code>nexus-mcp-ci eval --agent claude</code> runs a paid A/B with your own Claude Code login after it shows the cost. <a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/EVALUATE.md" rel="noopener">The full guide</a>.</p>
+          </details>
+          <details>
+            <summary>Does Nexus-MCP lower token use for every project?</summary>
+            <p>Not for every project. The saving is large on code the model does not know and small on code it knows from training, and on a tiny project Grep and Read win. The <a href="#results">results table</a> shows every repo we measured, including the ones where Nexus-MCP used more tokens.</p>
+          </details>
+          <details>
+            <summary>Does my code leave my machine?</summary>
+            <p>No. Parsing, embeddings and the index all run locally. Nexus-MCP sends no code to any service, has no telemetry and needs no API keys. The embedding model downloads once; set <code>NEXUS_OFFLINE=1</code> after that. Only the opt-in <code>eval --agent</code> and <code>eval share</code> commands send anything, and both ask first.</p>
+          </details>
+          <details>
+            <summary>Which agents and languages does it work with?</summary>
+            <p>Any MCP client that supports the stdio transport, including Claude Code, Claude Desktop, Codex, Cursor, VS Code, Cline, Windsurf and Gemini CLI. Search, symbols and the call graph cover Python, TypeScript, JavaScript, Go, Java, Rust, C, C++, C# and PHP. Search covers more than 25 languages.</p>
+          </details>
+          <details>
+            <summary>How does Nexus-MCP compare with Serena and claude-context?</summary>
+            <p>Serena finds code through language servers and can edit code. claude-context runs hybrid search over a vector database with an embedding provider. Nexus-MCP is read only and fully local: hybrid search in a local index with a local embedding model, and a static call graph for ten languages. Measure it on your own repository with <code>nexus-mcp-ci eval</code> instead of relying on any comparison. <a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/docs/COMPARISON.md" rel="noopener">Feature table</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section final">
+      <div class="wrap final-inner">
+        <h2>Try it on the repo you work in today</h2>
+        <p>Install it with one command, or measure it first. If it saves you tokens, a star helps other developers find it.</p>
+        <div class="final-actions">
+          <a class="btn btn-primary" href="#install">Install Nexus-MCP</a>
+          <a class="btn btn-quiet" href="https://github.com/jaggernaut007/nexus-mcp-ci" rel="noopener">Star on GitHub</a>
+          <a class="btn btn-quiet" href="https://github.com/jaggernaut007/nexus-mcp-ci/issues" rel="noopener">Report an issue</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© <span data-year>2026</span> Shreyas Jagannath. <a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/LICENSE">MIT licence</a>.</p>
+      <p class="footer-links"><a href="benchmarks.html">Benchmarks</a> <a href="https://github.com/jaggernaut007/nexus-mcp-ci#readme">Docs</a> <a href="https://github.com/jaggernaut007/nexus-mcp-ci/blob/main/CHANGELOG.md">Changelog</a> <a href="https://pypi.org/project/nexus-mcp-ci/" rel="noopener">PyPI</a> <a href="https://glama.ai/mcp/servers/jaggernaut007/Nexus-MCP" rel="noopener">Glama</a> <a href="llms.txt">llms.txt</a></p>
+    </div>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--ink)"/>
+      <path d="M10 10 L22 16 L10 22" stroke="var(--paper)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="10" cy="10" r="3" fill="var(--signal)"/>
+      <circle cx="22" cy="16" r="3" fill="var(--paper)"/>
+      <circle cx="10" cy="22" r="3" fill="var(--paper)"/>
+    </symbol>
+  </svg>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

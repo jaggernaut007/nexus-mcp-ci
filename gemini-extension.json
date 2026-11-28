@@ -1,0 +1,16 @@
+{
+  "name": "nexus-mcp",
+  "version": "3.0.0",
+  "description": "Local code search and call graph for Gemini CLI: find the right file with far fewer tokens. Needs uv.",
+  "mcpServers": {
+    "nexus-mcp": {
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "nexus-mcp-ci==3.0.0"
+      ]
+    }
+  },
+  "contextFileName": "gemini-context.md"
+}

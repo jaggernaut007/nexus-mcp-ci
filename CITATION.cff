@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Nexus-MCP, please cite it as below."
+title: "Nexus-MCP: Local Code Search That Cuts Coding-Agent Tokens"
+type: software
+version: 3.0.0
+date-released: 2026-11-28
+license: MIT
+url: "https://github.com/jaggernaut007/nexus-mcp-ci"
+repository-code: "https://github.com/jaggernaut007/nexus-mcp-ci"
+repository-artifact: "https://pypi.org/project/nexus-mcp-ci/"
+authors:
+  - family-names: Jagannath
+    given-names: Shreyas
+keywords:
+  - model-context-protocol
+  - mcp-server
+  - code-search
+  - semantic-search
+  - hybrid-search
+  - code-graph
+  - vector-search
+  - bm25
+  - code-intelligence
+  - ai-coding-agent
+  - tree-sitter
+  - ast-grep
+  - rustworkx
+  - lancedb
+  - onnx-runtime
+  - claude-code
+  - token-efficiency
+  - benchmark
+abstract: >-
+  Nexus-MCP is a local MCP server that lets an AI coding agent read less code
+  to find the right file. It combines hybrid search (vector + BM25), a static
+  code graph with call edges and an opt-in project memory in a single
+  process. It provides 8 tools for AI coding agents via the Model Context
+  Protocol. The tools aim at fewer agent turns and tokens for the same
+  answers. It uses about 90 MB of RAM idle and 270 MB with the
+  embedding model loaded, needs no API keys and has no cloud dependencies.
