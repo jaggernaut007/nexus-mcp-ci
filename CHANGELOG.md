@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Change-safety: the plugin `Stop` hook measured (ADR-032 step 1, 2026-11-28)
+
+- **Runner.** `benchmarks/change_safety/run.py --stop-hook` gives the Nexus-MCP condition the
+  plugin's `Stop` hook through `--settings`. Records get `stop_hook` and `stop_hook_spoke`.
+- **Tried and discarded: the `Stop` hook in the Nexus-MCP condition.** Hard set 30 / 36 safe,
+  $0.276 and 102.0 s per safe change (without: 29 / 36, $0.273, 86.7 s). The 18 tasks of
+  2026-11-27: 33 / 54, $0.127, 57.4 s (without: 35 / 54, $0.111, 44.6 s). The hook spoke in
+  14 of 90 runs and made none of them safer; most of what it said was a false alarm about a
+  parameter change that the callers still fit. The plugin keeps the hook as it is; the
+  benchmark condition does not use it. Details in `docs/EVALS.md`.
+
 ## [3.0.0] - 2026-11-28
 
 ### Change-safety results on hard tasks (2026-11-28, Claude Sonnet, 12 Django tasks × 3 reps)

@@ -49,6 +49,16 @@ per safe change falls and the safe count does not fall.
 - **A stronger instruction to call `graph`.** Tried on 2026-11-27 ("call `graph` before you
   edit"): more calls, the same safe count.
 
+## Result of step 1 (2026-11-28)
+
+Discarded. With the `Stop` hook the Nexus-MCP condition was 30 / 36 safe on the hard set
+($0.276 per safe change, against 29 / 36 and $0.273) and 33 / 54 on the 18 tasks ($0.127,
+against 35 / 54 and $0.111). The hook spoke in 14 of 90 runs and made none of them safer.
+Most of its `high` findings were callers of a function "which changed its parameters" that
+still fit the new signature. A text match with no call edge, the kind of site that a change
+misses, is only `medium`, so the hook did not name it. Step 2 must not reuse these
+severities as they are. Details in `docs/EVALS.md`.
+
 ## Consequences
 
 - The note costs tokens in each run that edits a file with callers, up to about 200 tokens a

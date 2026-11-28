@@ -642,3 +642,27 @@ only when it passes. The Nexus-MCP condition ran again on the 12 hard tasks, 3 r
 - `django-b9838c65` 1 / 3 (3 / 3 before) and `django-2b582387` 1 / 3 (2 / 3) fall too. With 3
   reps a task moves by 1 or 2 safe runs from noise alone, so the per-task changes are weak
   evidence; the total falls by 4 and the cost per safe change rises by 39%.
+
+### Tried and discarded (2026-11-28): the plugin `Stop` hook in the Nexus-MCP condition (ADR-032 step 1)
+
+The change-safety runner never loaded the `Stop` hook of ADR-027. `--stop-hook` gives it to
+the Nexus-MCP condition through `--settings`, with the `nexus-mcp-ci` of this checkout. Same
+tasks, settings and prompts (the fixed `django-2584783f`) as the runs it is compared with.
+
+| Set | Hook | Safe | Cost per safe change | Wall per safe change | Runs with a missed site | Hook spoke |
+|---|---|---|---|---|---|---|
+| 12 hard tasks | no | 29 / 36 | $0.273 | 86.7 s | 1 | - |
+| 12 hard tasks | yes | 30 / 36 | $0.276 | 102.0 s | 0 | 8 runs |
+| 18 tasks of 2026-11-27 | no | 35 / 54 | $0.111 | 44.6 s | 2 | - |
+| 18 tasks of 2026-11-27 | yes | 33 / 54 | $0.127 | 57.4 s | 3 | 6 runs |
+
+- **The hook made no run safer.** It spoke in 14 runs on 5 tasks, and those tasks were as safe
+  as before (all 3 / 3, except `django-2abf417c` 2 / 3). The safe counts that moved are on
+  tasks where it was quiet, so they are noise.
+- **What it said was mostly a false alarm.** It names callers of a function "which changed its
+  parameters", for a change that the callers still fit (`get_content_type` in
+  `django-cac94dd8`, test calls of `app_template_filter` in `flask-daf1510a`). On a partial fix
+  of `django-0a0f9b4a` (offline) the file that the change missed was only `medium`
+  (a text match, no call edge), so the hook did not name it.
+- **It costs.** A run where the hook spoke cost about 2 to 3 times a quiet run of the same set
+  (hard set: $0.458 and 152 s against $0.165 and 66 s). Each turn end also runs `check`.
