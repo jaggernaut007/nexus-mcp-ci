@@ -30,7 +30,19 @@ All notable changes to this project will be documented in this file.
   6 of the 7 remaining false alarms are real signature breaks that the hidden tests do not
   reach; 1 is a method rewritten as `@overload` stubs, which gets new keys.
   A partial fix of `django-0a0f9b4a` now gets the missed `datastructures.py:76` as `high`.
-  Not measured live yet: a live run of the hook with this check is the next step.
+- **Live, the 18 tasks of 2026-11-27, Nexus-MCP condition with the hook, 3 reps ($3.86).**
+
+  | Condition | Safe | Cost per safe change | Wall per safe change | Hook spoke |
+  |---|---|---|---|---|
+  | No hook | 35 / 54 | $0.111 | 44.6 s | - |
+  | Hook, old `check` | 33 / 54 | $0.127 | 57.4 s | 6 runs, all safe already |
+  | Hook, fixed `check` | 34 / 54 | $0.114 | 51.4 s | 3 runs, all `django-4bbc27c8` |
+
+  **Kept** against the hook that the plugin ships: the cost per safe change falls by 10%, the
+  wall time by 10%, and the safe count does not fall. The hook in the benchmark condition
+  stays off: against no hook it is 1 safe run lower (noise on 3 reps) and about 2 s slower a
+  run (`check` runs at each stop). The 3 times it spoke it named the missed Oracle override;
+  each time the agent read it and kept the override, on purpose.
 
 ### Change-safety: the plugin `Stop` hook measured (ADR-032 step 1, 2026-11-28)
 

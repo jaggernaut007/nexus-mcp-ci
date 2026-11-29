@@ -707,4 +707,23 @@ runs without the hook (the hard set and the 18 tasks, both conditions) are the h
   alarms (`__init__`, `__bool__`, `test`, `Meta`, removed overrides). A filter for a removed
   override with no check of the base: the `django-4bbc27c8` catch was lost, because the agents
   changed the base method too.
-- **Not measured live.** The keep rule needs a live run of the hook with this check.
+
+Live (2026-11-29), the 18 tasks of 2026-11-27, the Nexus-MCP condition, 3 reps, $3.86.
+Records: `benchmarks/runs/change-safety-2026-11-29/`.
+
+| Condition | Safe | Cost per safe change | Wall per safe change | Runs with a missed site | Hook spoke |
+|---|---|---|---|---|---|
+| No hook | 35 / 54 | $0.111 | 44.6 s | 2 | - |
+| Hook, old `check` | 33 / 54 | $0.127 | 57.4 s | 3 | 6 runs, all safe already |
+| Hook, fixed `check` | 34 / 54 | $0.114 | 51.4 s | 3 | 3 runs, all `django-4bbc27c8` |
+
+- **Kept against the shipped hook.** Cost and wall time per safe change fall by 10%, and the
+  safe count does not fall. A quiet run costs what a run with no hook costs ($0.0715 against
+  $0.0717) and takes about 2 s more, the time of `check` at each stop.
+- **The hook in the benchmark condition stays off.** Against no hook it is 1 safe run lower
+  (`django-21c51c26` 2 / 3 → 1 / 3 and `django-3b161e60` 2 / 3 → 3 / 3, both with a quiet hook,
+  so noise) and slower.
+- **It named the right site; the agent said no.** In all 3 `django-4bbc27c8` runs the hook named
+  the Oracle override at `oracle/operations.py:708`. Each agent read the file and kept the
+  override: "it is stricter than the new base logic". The real commit changed it. A hook can
+  bring the site to the agent; it cannot make the agent agree.

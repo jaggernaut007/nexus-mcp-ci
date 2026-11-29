@@ -70,8 +70,13 @@ recorded agent edits and runs `check` with the old and the new code, for free.
 On the 90 hook runs, false alarms in safe runs fell from 13 to 1, and the runs with a missed
 site that get a `high` finding rose from 0 / 3 to 3 / 3. On 180 held-out runs (no hook, both
 conditions) they went from 31 to 6 and from 0 / 4 to 4 / 4. Step 2 can use these severities.
-Before step 2, a live run of the `Stop` hook with this check (the 18 tasks, 3 reps, the
-Nexus-MCP condition) tests the keep rule. Details in `docs/EVALS.md`.
+
+Live on the 18 tasks (3 reps): with the fixed check the hook gives 34 / 54 safe, $0.114 and
+51.4 s per safe change, against 33 / 54, $0.127 and 57.4 s with the old check. The fix is
+kept. Against no hook (35 / 54, $0.111, 44.6 s) the hook is still not better, so the
+benchmark condition stays without it. The hook spoke only in the 3 runs of `django-4bbc27c8`
+and named the missed Oracle override each time; each agent kept it on purpose. Details in
+`docs/EVALS.md`.
 
 ## Consequences
 
