@@ -246,3 +246,51 @@ def test_report_load_reads_jsonl(tmp_path):
     path = Path(tmp_path / "r.jsonl")
     path.write_text('{"a": 1}\n\n{"a": 2}\n')
     assert report.load(path) == [{"a": 1}, {"a": 2}]
+
+
+def _assistant(*parts):
+    return {"type": "assistant", "message": {"content": list(parts)}}
+
+
+def _tool_use(tool_id, name, **args):
+    return {"type": "tool_use", "id": tool_id, "name": name, "input": args}
+
+
+def test_replay_edits_of_skips_failed_calls_and_stops_at_the_hook():
+    from benchmarks.change_safety import replay
+
+    events = [
+        {"type": "system", "cwd": "/tmp/work"},
+        _assistant(_tool_use("1", "Edit", file_path="/tmp/work/a.py", old_string="x",
+                             new_string="y")),
+        _assistant(_tool_use("2", "Edit", file_path="/tmp/work/a.py", old_string="nope",
+                             new_string="z")),
+        {"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "2", "is_error": True}]}},
+        _assistant(_tool_use("3", "Bash", command="sed -i '' s/a/b/ a.py")),
+        {"type": "user", "message": {"content": [
+            {"type": "text", "text": replay.HOOK_MARK + " these callers"}]}},
+        _assistant(_tool_use("4", "Write", file_path="/tmp/work/b.py", content="b")),
+    ]
+    cwd, calls, bash_writes = replay.edits_of(events, spoke=True)
+    assert cwd == "/tmp/work"
+    assert [c[0] for c in calls] == ["Edit"] and bash_writes == 1
+    _, quiet_calls, _ = replay.edits_of(events, spoke=False)
+    assert [c[0] for c in quiet_calls] == ["Edit", "Write"]
+
+
+def test_replay_apply_edits_moves_paths_and_counts_misses(tmp_path):
+    from benchmarks.change_safety import replay
+
+    (tmp_path / "a.py").write_text("one one\n")
+    calls = [
+        ("Edit", {"file_path": "/run/a.py", "old_string": "one", "new_string": "two"}),
+        ("MultiEdit", {"file_path": "/run/a.py", "edits": [
+            {"old_string": "one", "new_string": "three", "replace_all": True},
+            {"old_string": "missing", "new_string": "x"}]}),
+        ("Write", {"file_path": "/run/pkg/b.py", "content": "b\n"}),
+        ("Edit", {"file_path": "/run/gone.py", "old_string": "a", "new_string": "b"}),
+    ]
+    assert replay.apply_edits(tmp_path, "/run", calls) == 2
+    assert (tmp_path / "a.py").read_text() == "two three\n"
+    assert (tmp_path / "pkg/b.py").read_text() == "b\n"

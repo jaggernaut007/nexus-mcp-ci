@@ -666,3 +666,45 @@ tasks, settings and prompts (the fixed `django-2584783f`) as the runs it is comp
   (a text match, no call edge), so the hook did not name it.
 - **It costs.** A run where the hook spoke cost about 2 to 3 times a quiet run of the same set
   (hard set: $0.458 and 152 s against $0.165 and 66 s). Each turn end also runs `check`.
+
+### The false alarms of `check`, fixed offline (2026-11-29)
+
+`benchmarks/change_safety/replay.py` rebuilds the work tree of a recorded run: the task at its
+base commit, the cached index, then the `Edit`, `MultiEdit` and `Write` calls of the raw trace.
+For a run where the hook spoke it stops at the first hook message. Then it runs `check` with
+the old code (a copy of `src/` first on `PYTHONPATH`) and with the new code. It is free. The
+replay of the old code gives `high` in exactly the 14 runs where the live hook spoke, and in no
+other run. Records: `benchmarks/runs/check-replay-2026-11-29/`.
+
+What the 14 alarms were:
+
+| Task | What `check` said | What was true |
+|---|---|---|
+| `django-2584783f` (3 runs) | `AlreadyRegistered`, `NotRegistered` "removed" | They moved to `exceptions.py`; `sites.py` imports them back |
+| `django-cac94dd8` (3) | `get_content_type` "changed its parameters" | A new `model=None`: every old call fits |
+| `django-0f4fff79` (3) | `salted_hmac`, `base64_hmac` "changed its parameters" | A changed default (`algorithm`): every old call fits |
+| `flask-daf1510a` (3) | `app_template_filter` and 5 more "changed their parameters" | The decorators got new parameter lists that every old call fits (`params_fit`) |
+| `django-2abf417c` (2) | `set_up_test_model`; `alter_index_together` | A removed parameter; a removed method that tests still call (the run failed) |
+
+The fix (ADR-032, "Result of the severity fix"): `params_fit`, `still_bound`,
+`distinct_removal` and `sibling_override`. The rules were tuned on the 90 hook runs, so the 180
+runs without the hook (the hard set and the 18 tasks, both conditions) are the held-out check.
+
+| Runs | `high` in a safe run, before → after | Runs with a missed site and a `high` finding, before → after | Unsafe runs with a `high` finding, before → after |
+|---|---|---|---|
+| 90 hook runs | 13 → 1 | 0 / 3 → 3 / 3 | 1 → 4 |
+| 180 held-out runs | 31 → 6 | 0 / 4 → 4 / 4 | 2 → 6 |
+
+- **The missed sites.** `django-4bbc27c8` (3 hook runs, 2 held out): every agent changed
+  `BaseDatabaseOperations.conditional_expression_supported_in_where_clause` and removed the MySQL
+  override, but left the Oracle one (`sibling_override`). `django-2b582387` (1 held out): the
+  removed `supports_atomic_references_rename` is still on a code line of `base/features.py`.
+- **What is left.** 6 of the 7 remaining false alarms are a real signature break whose callers
+  the hidden tests do not reach (a removed parameter of `set_up_test_model`, 5 runs; of
+  `alter_db_table` in a held-out run). In 1 run (`flask-daf1510a`) the agent wrote the
+  decorators as `@overload` stubs: the keys of the methods changed, so they look removed.
+- **First tries that the replay caught.** Text uses as `high` with no filter: 11 new false
+  alarms (`__init__`, `__bool__`, `test`, `Meta`, removed overrides). A filter for a removed
+  override with no check of the base: the `django-4bbc27c8` catch was lost, because the agents
+  changed the base method too.
+- **Not measured live.** The keep rule needs a live run of the hook with this check.

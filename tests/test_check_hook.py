@@ -95,6 +95,22 @@ def test_hook_reason_caps_the_findings_and_names_the_rest(repo):  # noqa: F811
     assert "and 3 more" in reason
 
 
+def test_hook_reason_gives_a_repeated_line_once():
+    # 0a0f9b4a: two removed methods named `get_joining_columns` name the same missed line.
+    finding = dict(
+        severity="high", kind="reference_untouched", name="get_joining_columns",
+        caller="ds.py", file="ds.py", line=76, reason="names it; found by text search",
+    )
+    report = check.CheckReport(
+        base="HEAD", files=[], changed_symbols=[], affected_tests=[], file_level_changes=[],
+        stats={}, findings=[
+            check.Finding(symbol="a.py::function::A.get_joining_columns", **finding),
+            check.Finding(symbol="b.py::function::B.get_joining_columns", **finding),
+        ],
+    )
+    assert check.hook_reason(report).count("ds.py:76") == 1
+
+
 def test_run_check_hook_prints_one_json_line_and_exits_zero(repo, monkeypatch, capsys):  # noqa: F811
     _commit_and_index(repo, PY_BASE)
     _write(repo, SIGNATURE_CHANGE)

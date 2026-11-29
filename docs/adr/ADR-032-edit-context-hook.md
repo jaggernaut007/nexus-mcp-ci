@@ -59,6 +59,20 @@ still fit the new signature. A text match with no call edge, the kind of site th
 misses, is only `medium`, so the hook did not name it. Step 2 must not reuse these
 severities as they are. Details in `docs/EVALS.md`.
 
+## Result of the severity fix (2026-11-29, offline)
+
+The severities of `check` changed (ADR-025, amended): a signature change is `high` only when
+an old call no longer fits (`params_fit`); a removed name that its old file still imports is
+`moved` and `low`; a text use of a distinct removed name on a source code line is `high`; and
+`sibling_override` is a new `high` kind. `benchmarks/change_safety/replay.py` replays the
+recorded agent edits and runs `check` with the old and the new code, for free.
+
+On the 90 hook runs, false alarms in safe runs fell from 13 to 1, and the runs with a missed
+site that get a `high` finding rose from 0 / 3 to 3 / 3. On 180 held-out runs (no hook, both
+conditions) they went from 31 to 6 and from 0 / 4 to 4 / 4. Step 2 can use these severities.
+Before step 2, a live run of the `Stop` hook with this check (the 18 tasks, 3 reps, the
+Nexus-MCP condition) tests the keep rule. Details in `docs/EVALS.md`.
+
 ## Consequences
 
 - The note costs tokens in each run that edits a file with callers, up to about 200 tokens a

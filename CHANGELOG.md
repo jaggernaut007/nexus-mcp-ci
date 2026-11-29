@@ -4,6 +4,34 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed: the false alarms of `check` and its `Stop` hook (ADR-032, 2026-11-29)
+
+- **Signature changes.** A changed parameter list is `high` only when an old call no longer
+  fits (`params_fit`, Python and JS/TS). A new parameter with a default, a changed default and
+  a changed annotation are `medium` ("changed its signature, but old calls still fit").
+- **Moved names.** A removed class or function that its old file still imports or assigns
+  (`still_bound`) is `moved`, and its callers are `low`.
+- **Text uses.** A text use of a removed name on a code line of a source file is `high` when
+  the name is distinct (not a dunder, at most 2 other definitions, not a removed override of a
+  base method) and on at most 5 source files. Before, it was always `medium`.
+- **New kind `sibling_override` (`high`).** The diff changed a base method and removed one
+  override of it, but left another override unchanged.
+- **Hook text.** A repeated line is given once.
+- **`benchmarks/change_safety/replay.py`.** It replays the edits of recorded runs offline and
+  runs `check` on them, free.
+- **Before and after, offline replay of recorded runs** (no live run, $0):
+
+  | Runs | `high` in a safe run (false alarm), before → after | Runs with a missed site that get a `high` finding, before → after | Unsafe runs that get a `high` finding, before → after |
+  |---|---|---|---|
+  | 90 runs with the `Stop` hook (the rules were tuned on these) | 13 → 1 | 0 / 3 → 3 / 3 | 1 → 4 |
+  | 180 held-out runs, both conditions | 31 → 6 | 0 / 4 → 4 / 4 | 2 → 6 |
+
+  The replay of the old code gives `high` in the same 14 hook runs where the live hook spoke.
+  6 of the 7 remaining false alarms are real signature breaks that the hidden tests do not
+  reach; 1 is a method rewritten as `@overload` stubs, which gets new keys.
+  A partial fix of `django-0a0f9b4a` now gets the missed `datastructures.py:76` as `high`.
+  Not measured live yet: a live run of the hook with this check is the next step.
+
 ### Change-safety: the plugin `Stop` hook measured (ADR-032 step 1, 2026-11-28)
 
 - **Runner.** `benchmarks/change_safety/run.py --stop-hook` gives the Nexus-MCP condition the
