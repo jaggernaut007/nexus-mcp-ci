@@ -78,6 +78,24 @@ benchmark condition stays without it. The hook spoke only in the 3 runs of `djan
 and named the missed Oracle override each time; each agent kept it on purpose. Details in
 `docs/EVALS.md`.
 
+## Step 2, built (2026-11-29)
+
+`src/nexus_mcp/evaluate/context_hook.py` and `nexus-mcp-ci context --hook`, as decided, with
+these details:
+
+- The note is one line for each symbol (at most 3), at most 900 characters. The method family
+  is the farthest base class that defines the method and every subclass of it (the
+  `method_family` of 2026-11-28, here and not in `find_symbol`). An edit of a class lists its
+  subclasses.
+- A test list is left out for a name in more than 10 test files (`Flask`).
+- Claude Code passes `additionalContext` to the model (a Haiku check quoted the note word for
+  word), but does not write it to the stream-json. So the hook keeps its notes in
+  `context-hook-seen.json` next to the index, and the runner reads them from there.
+- The plugin does not ship the hook until the keep rule passes.
+
+An offline replay of 180 recorded runs (`docs/EVALS.md`) gave a note in 167 runs, about 230
+tokens a run, and a note that named the missed file in 13 of the 62 runs that missed one.
+
 ## Consequences
 
 - The note costs tokens in each run that edits a file with callers, up to about 200 tokens a

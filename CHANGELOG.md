@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added: `nexus-mcp-ci context`, the edit-context note (ADR-032 step 2, 2026-11-29)
+
+- **`nexus-mcp-ci context FILE[:START-END]`** prints what depends on a part of a file: the
+  callers in other files, the same method in the related classes, the subclasses, and the
+  test files that name it (none for a name in more than 10 test files).
+- **`nexus-mcp-ci context --hook`** is a Claude Code `PreToolUse` hook on `Edit` and
+  `MultiEdit`. On the first edit of each source file in a session it gives that note to the
+  model as `additionalContext` (at most 900 characters); the edit runs as before. It always
+  exits 0. The plugin does not ship it yet: it ships only after the keep rule passes.
+- **Runner.** `benchmarks/change_safety/run.py --edit-hook`. Claude Code does not write
+  `additionalContext` to the stream-json, so the hook records its notes next to the index
+  and the run record gets `edit_hook_spoke`, `edit_hook_chars` and `edit_hook_files`.
+- **Offline replay** of the 180 hard-set and 2026-11-27 runs (both conditions, free): a note in
+  167 runs, 2.1 notes and 911 characters a run (about 230 tokens), 1.2 s a note on Django. Of
+  the 62 runs that missed a gold file or a site, a note named the missed file in 13: all 3 of
+  `django-4bbc27c8` with the Oracle override, 5 of 6 `flask-fbb6f0bc` (`Flask.do_teardown_request`
+  "called from `src/flask/ctx.py`"), 4 of `django-85ac3359` and 1 of `django-2b582387` (safe
+  anyway). It cannot name a file that the change must add a new method to (`django-59bea9ef`).
+  Not measured live yet.
+
 ### Fixed: the false alarms of `check` and its `Stop` hook (ADR-032, 2026-11-29)
 
 - **Signature changes.** A changed parameter list is `high` only when an old call no longer

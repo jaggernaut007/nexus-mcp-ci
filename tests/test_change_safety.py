@@ -163,6 +163,43 @@ def test_build_command_stop_hook_goes_to_nexus_only_and_before_the_prompt(tmp_pa
     assert nexus[-2] == "--" and nexus[-1] == plain[-1]
 
 
+def test_build_command_edit_hook_adds_a_pretooluse_hook_on_edits(tmp_path):
+    task = _task("py-add-required-parameter")
+    nexus = run.build_command(task, "nexus", "sonnet", tmp_path, edit_hook=True)["argv"]
+    base = run.build_command(task, "baseline", "sonnet", tmp_path, edit_hook=True)["argv"]
+    assert "--settings" not in base
+    hooks = json.loads(nexus[nexus.index("--settings") + 1])["hooks"]
+    assert "Stop" not in hooks
+    (entry,) = hooks["PreToolUse"]
+    assert entry["matcher"] == "Edit|MultiEdit"
+    assert entry["hooks"][0]["command"].endswith("nexus-mcp-ci context --hook 2>/dev/null || true")
+    both = run.build_command(task, "nexus", "sonnet", tmp_path, stop_hook=True, edit_hook=True)
+    assert set(json.loads(both["argv"][both["argv"].index("--settings") + 1])["hooks"]) == {
+        "Stop", "PreToolUse",
+    }
+
+
+def test_edit_hook_notes_reads_the_hook_state(tmp_path):
+    store = tmp_path / ".nexus"
+    store.mkdir()
+    (store / "context-hook-seen.json").write_text(json.dumps({
+        "session": "s", "files": ["a.py", "b.py"],
+        "notes": [{"file": "a.py", "chars": 300}, {"file": "b.py", "chars": 200}],
+    }))
+    assert run.edit_hook_notes(tmp_path, on=True) == {
+        "edit_hook_spoke": 2, "edit_hook_chars": 500, "edit_hook_files": ["a.py", "b.py"],
+    }
+    assert run.edit_hook_notes(tmp_path, on=False) == {}
+    assert run.edit_hook_notes(tmp_path / "none", on=True)["edit_hook_spoke"] == 0
+
+
+def test_edit_hook_marker_starts_the_context_note():
+    from nexus_mcp.evaluate import context_hook
+
+    ctx = context_hook.SymbolContext(label="f", callers={"a.py": ["g"]})
+    assert context_hook.render_note("lib.py", [ctx]).startswith(run.EDIT_HOOK_MARKER)
+
+
 def test_hook_marker_starts_the_block_text_of_the_stop_hook():
     from nexus_mcp.evaluate import check
 

@@ -674,7 +674,7 @@ base commit, the cached index, then the `Edit`, `MultiEdit` and `Write` calls of
 For a run where the hook spoke it stops at the first hook message. Then it runs `check` with
 the old code (a copy of `src/` first on `PYTHONPATH`) and with the new code. It is free. The
 replay of the old code gives `high` in exactly the 14 runs where the live hook spoke, and in no
-other run. Records: `benchmarks/runs/check-replay-2026-11-29/`.
+other run. Records: `benchmarks/runs/change-safety-2026-11-29/check-replay-*.jsonl`.
 
 What the 14 alarms were:
 
@@ -727,3 +727,26 @@ Records: `benchmarks/runs/change-safety-2026-11-29/`.
   the Oracle override at `oracle/operations.py:708`. Each agent read the file and kept the
   override: "it is stricter than the new base logic". The real commit changed it. A hook can
   bring the site to the agent; it cannot make the agent agree.
+
+### The edit-context note, replayed offline (ADR-032 step 2, 2026-11-29)
+
+Before each first edit of a file in the 180 hard-set and 2026-11-27 runs (both conditions, no
+hook), the replay ran `context_hook.context_note` on the tree as it was then. Records:
+`benchmarks/runs/change-safety-2026-11-29/context-replay.jsonl`.
+
+| Measure | Value |
+|---|---|
+| Runs with a note | 167 / 180 |
+| Notes a run | 2.1 |
+| Characters a run | 911 (about 230 tokens; at most 3,541) |
+| Time of a note on Django | about 1.2 s (graph load and a text search) |
+| Runs that missed a gold file or a site | 62 (19 of them safe anyway) |
+| ... where a note named the missed file | 13 |
+
+- **Where it names the miss.** `flask-fbb6f0bc` (5 of 6 runs, all unsafe): "`Flask.do_teardown_request`:
+  called from `src/flask/ctx.py (AppContext.pop)`", the file that every unsafe run left out.
+  `django-4bbc27c8` (3 of 6, all unsafe): the Oracle override. `django-85ac3359` (4) and
+  `django-2b582387` (1) were safe anyway.
+- **Where it cannot.** `django-59bea9ef`, `django-1ec3f096`, `django-57c8c8b1` and others miss
+  files that the change must add new code to; nothing in the graph points there yet.
+- **The live run decides.** About 230 tokens a run against a few more safe runs on 2 tasks.

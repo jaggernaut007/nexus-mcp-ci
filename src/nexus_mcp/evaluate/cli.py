@@ -1,6 +1,7 @@
 """Command line for ``nexus-mcp-ci``.
 
-The subcommands are ``eval``, ``data``, ``index``, ``check``, ``setup`` and the link commands.
+The subcommands are ``eval``, ``data``, ``index``, ``check``, ``context``, ``setup`` and the
+link commands.
 """
 
 import argparse
@@ -14,7 +15,7 @@ from typing import List, Optional
 from nexus_mcp.evaluate import data_cmd, doctor, paths, report, source, specs, store
 from nexus_mcp.privacy import apply_privacy_defaults
 
-SUBCOMMANDS = ("eval", "data", "index", "check", "setup", "link", "unlink", "links")
+SUBCOMMANDS = ("eval", "data", "index", "check", "context", "setup", "link", "unlink", "links")
 VERSION_FLAGS = ("--version", "-V")
 
 
@@ -302,6 +303,70 @@ def run_check(argv: List[str]) -> int:
     return check.exit_code(report_, args.fail_on)
 
 
+def _context_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="nexus-mcp-ci context",
+        description=(
+            "Show what depends on a part of a file: the callers in other files, the same "
+            "method in related classes, the subclasses, and the test files that name it. "
+            "Runs offline. Needs an index of the project."
+        ),
+    )
+    p.add_argument("file", nargs="?", help="A file of the project, as FILE or FILE:START-END")
+    p.add_argument("--project", default=".", help="The project folder (default: .)")
+    p.add_argument(
+        "--hook",
+        action="store_true",
+        help=(
+            "Run as a Claude Code PreToolUse hook on Edit and MultiEdit: read the hook JSON "
+            "from stdin and print the note as additionalContext, once for each file in a "
+            "session. Always exits 0 and is silent otherwise (NEXUS_HOOK=off disables it)"
+        ),
+    )
+    return p
+
+
+def run_context(argv: List[str]) -> int:
+    from nexus_mcp.evaluate import context_hook
+
+    args = _context_parser().parse_args(argv)
+    apply_privacy_defaults()
+    project = Path(args.project).resolve()
+    if args.hook:
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except (OSError, ValueError):
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        cwd = payload.get("cwd")
+        if isinstance(cwd, str) and Path(cwd).is_dir():
+            project = Path(cwd).resolve()
+        out = context_hook.hook_output(
+            context_hook.context_note(project, paths.project_store(project), payload)
+        )
+        if out:
+            print(json.dumps(out))
+        return 0
+    if not args.file:
+        print("error: give a FILE, or use --hook", file=sys.stderr)
+        return 2
+    rel, _, span = args.file.partition(":")
+    try:
+        start, _, end = span.partition("-")
+        line_range = (int(start or 1), int(end or start or 10**9))
+    except ValueError:
+        print("error: the line range is START-END", file=sys.stderr)
+        return 2
+    store_dir = paths.project_store(project)
+    if not (store_dir / "graph.db").is_file():
+        print(f"error: no index in {store_dir}. Run `nexus-mcp-ci index` first.", file=sys.stderr)
+        return 3
+    note = context_hook.note_for_file(project, store_dir, rel, line_range)
+    print(note or "Nothing in other files depends on that part of the file.")
+    return 0
+
+
 def run_eval(argv: List[str]) -> int:
     args = _eval_parser().parse_args(argv)
     if args.source == "list":
@@ -459,6 +524,8 @@ def dispatch(argv: List[str]) -> Optional[int]:
         return run_setup(argv[1:])
     if argv[0] == "check":
         return run_check(argv[1:])
+    if argv[0] == "context":
+        return run_context(argv[1:])
     if argv[0] == "index":
         return run_index(argv[1:])
     if argv[0] in ("link", "unlink", "links"):

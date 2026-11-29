@@ -124,6 +124,27 @@ Exit codes: 0 clean, 1 a finding reached --fail-on, 2 usage or git error, 3 no i
 index. The result is a lower bound: edges are static and name-based.
 ```
 
+## nexus-mcp-ci context
+
+```text
+usage: nexus-mcp-ci context [-h] [--project PROJECT] [--hook] [file]
+
+Show what depends on a part of a file: the callers in other files, the same method in related
+classes, the subclasses, and the test files that name it. Runs offline. Needs an index of the
+project.
+
+positional arguments:
+  file               A file of the project, as FILE or FILE:START-END
+
+options:
+  -h, --help         show this help message and exit
+  --project PROJECT  The project folder (default: .)
+  --hook             Run as a Claude Code PreToolUse hook on Edit and MultiEdit: read the hook
+                     JSON from stdin and print the note as additionalContext, once for each file
+                     in a session. Always exits 0 and is silent otherwise (NEXUS_HOOK=off disables
+                     it)
+```
+
 ## nexus-mcp-ci link
 
 ```text
