@@ -1,6 +1,6 @@
 # ADR-032: Deliver Change Context Without a Tool Call
 
-## Status: Proposed
+## Status: Rejected (both steps measured and discarded, 2026-12-01)
 ## Date: 2026-11-28
 
 ## Context
@@ -95,6 +95,16 @@ these details:
 
 An offline replay of 180 recorded runs (`docs/EVALS.md`) gave a note in 167 runs, about 230
 tokens a run, and a note that named the missed file in 13 of the 62 runs that missed one.
+
+## Result of step 2 (2026-12-01)
+
+Discarded. Live, with the note only, the Nexus-MCP condition was 34 / 54 safe on the 18 tasks
+($0.111 and 43.1 s per safe change, against 35 / 54, $0.111 and 44.6 s) and 25 / 36 on the hard
+set ($0.379 and 117.2 s, against 29 / 36, $0.273 and 86.7 s). The note came in 77 of 90 runs.
+The two tasks where the offline replay saw the note name the missed file, `flask-fbb6f0bc`
+and `django-4bbc27c8`, stayed 0 / 3 safe. A note before an edit did not change what the agent
+did with it. `nexus-mcp-ci context` stays as a command; the plugin does not ship the hook.
+Details in `docs/EVALS.md`.
 
 ## Consequences
 

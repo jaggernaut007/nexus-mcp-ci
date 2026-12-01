@@ -22,7 +22,11 @@ All notable changes to this project will be documented in this file.
   `django-4bbc27c8` with the Oracle override, 5 of 6 `flask-fbb6f0bc` (`Flask.do_teardown_request`
   "called from `src/flask/ctx.py`"), 4 of `django-85ac3359` and 1 of `django-2b582387` (safe
   anyway). It cannot name a file that the change must add a new method to (`django-59bea9ef`).
-  Not measured live yet.
+- **Live (2026-12-01): discarded.** Nexus-MCP condition, the note only, 3 reps. The 18 tasks:
+  34 / 54 safe, $0.111 and 43.1 s per safe change, against 35 / 54, $0.111 and 44.6 s with no
+  hook. The 12 hard tasks: 25 / 36 safe, $0.379 and 117.2 s, against 29 / 36, $0.273 and
+  86.7 s. The note came in 77 of 90 runs; `flask-fbb6f0bc` and `django-4bbc27c8` stayed unsafe.
+  The command stays; the plugin does not ship the hook (`docs/EVALS.md`).
 
 ### Fixed: the false alarms of `check` and its `Stop` hook (ADR-032, 2026-11-29)
 

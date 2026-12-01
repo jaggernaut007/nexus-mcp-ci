@@ -750,3 +750,29 @@ hook), the replay ran `context_hook.context_note` on the tree as it was then. Re
 - **Where it cannot.** `django-59bea9ef`, `django-1ec3f096`, `django-57c8c8b1` and others miss
   files that the change must add new code to; nothing in the graph points there yet.
 - **The live run decides.** About 230 tokens a run against a few more safe runs on 2 tasks.
+
+### The edit-context note, live (ADR-032 step 2, 2026-12-01): discarded
+
+The Nexus-MCP condition with `--edit-hook` only (no `Stop` hook), 3 reps, Claude Sonnet, the
+build of `2e8178b`. The no-hook rows are the Nexus-MCP side of 2026-11-27 and 2026-11-28
+(`django-2584783f` from its rerun). Records: `benchmarks/runs/change-safety-2026-11-30/`.
+
+| Set | Condition | Safe | Cost per safe change | Wall per safe change | Cost a run |
+|---|---|---|---|---|---|
+| 18 tasks | no hook | 35 / 54 | $0.111 | 44.6 s | $0.072 |
+| 18 tasks | note | 34 / 54 | $0.111 | 43.1 s | $0.070 |
+| hard set | no hook | 29 / 36 | $0.273 | 86.7 s | $0.220 |
+| hard set | note | 25 / 36 | $0.379 | 117.2 s | $0.263 |
+
+- **The note came.** In 44 of 54 runs (1.4 notes, 596 characters a run) and in 33 of 36 hard
+  runs (2.6 notes, 1,115 characters a run).
+- **It did not make the target tasks safe.** `flask-fbb6f0bc`: a note on `src/flask/app.py` in
+  each run, 0 / 3 safe, as before (hidden tests fail). `django-4bbc27c8`: a note on the base
+  `operations.py` in 2 runs, 0 / 3 safe, and the Oracle site missed in all 3 (1 / 3 safe with no
+  hook). The hook does not keep the note text, so this record cannot show which callers it named.
+- **The hard set lost 4 safe runs.** `django-2abf417c` 3 / 3 → 1 / 3 (and $0.85 → $1.41 a
+  run), `django-b9838c65` 3 / 3 → 1 / 3, `django-2b582387` 2 / 3 → 1 / 3; `django-e4d012ca`
+  0 / 3 → 1 / 3. The losses are failed hidden tests, not missed sites. With 3 reps a task, a
+  part of this can be noise, but no task shows a gain that the note explains.
+- **Keep rule:** the safe count falls on both sets, and the cost per safe change rises on the
+  hard set. The note is not kept; the plugin does not ship the hook.
