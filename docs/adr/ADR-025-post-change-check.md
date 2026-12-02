@@ -41,6 +41,14 @@ Four facts in this codebase decide the design:
    medium for a body change. Transitive callers (follow `CALLS` and `USES`) are low, and
    only for high-risk symbols. A whole-word text search adds uses that have no call edge
    (a registry, a string) for removed or re-signed names of 4 characters or more.
+   *Amended 2026-11-29 (ADR-032):* a signature change is high only when an old call no
+   longer fits (`params_fit`: a new parameter with a default, a changed default or a
+   changed annotation fits). A removed name that its old file still imports or assigns
+   (`still_bound`) is *moved*, and its callers are low. A text use of a removed name on a
+   code line of a source file is high when the name is distinct (`distinct_removal`: not a
+   dunder, at most 2 other definitions, not an override of a base method) and on at most
+   5 source files. A new kind, `sibling_override`, is high: the diff changed a base method
+   and removed one override of it, but left another override unchanged.
 5. List the tests that the transitive callers and references reach (`is_test_path`).
 6. Print markdown (a pull-request comment) or JSON. Exit 0 clean, 1 when a finding reaches
    `--fail-on` (default `high`), 2 for a usage or git error, 3 for no index, an index of

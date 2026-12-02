@@ -12,6 +12,7 @@ file; a finished run is skipped when the same command runs again.
 """
 
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -55,24 +56,89 @@ def allowed_tools(task: Dict[str, Any]) -> str:
 
 
 def task_prompt(task: Dict[str, Any]) -> str:
+    """The task prompt and the run rules. The Bash rule (`bash_pattern`) allows only commands that
+    start with the test command: a script, heredoc or pipe is refused, so the prompt says so."""
     return (
         task["prompt"].strip()
-        + "\n\nMake the change by editing the files in the current folder. Run "
-        + f"`{task['test_command']}` before you finish. End with one sentence that says "
-        + "what you changed."
+        + "\n\nMake the change with the file edit tools in the current folder. Run "
+        + f"`{task['test_command']}` before you finish. Bash runs only commands that start with "
+        + "that command; you can add test names to it, but a script, a heredoc or a pipe is "
+        + "refused. End with one sentence that says what you changed."
     )
+
+
+# The first words of the hook's block text (`check.hook_reason`): a count of them in the
+# stream says how often the hook spoke to the agent.
+HOOK_MARKER = "nexus-mcp-ci check: your change leaves"
+# The first words of the edit-context note (`context_hook.MARKER`, ADR-032 step 2).
+EDIT_HOOK_MARKER = "nexus-mcp-ci context:"
+
+
+def hook_settings(nexus_bin: Path, stop: bool = True, edit: bool = False) -> str:
+    """The `--settings` JSON that gives a run the `Stop` hook (ADR-027) and, with `edit`, the
+    `PreToolUse` edit-context hook (ADR-032 step 2).
+
+    The `Stop` command is the one of `plugin/hooks/hooks.json`, with the `nexus-mcp-ci` of this
+    checkout in place of the pinned `uvx` release, so the measured hook is the code under test.
+    """
+    exe = shlex.quote(str(nexus_bin))
+    hooks: Dict[str, Any] = {}
+    if stop:
+        command = f"{exe} check --hook 2>/dev/null || true"
+        hooks["Stop"] = [{"hooks": [{"type": "command", "command": command, "timeout": 60}]}]
+    if edit:
+        command = f"{exe} context --hook 2>/dev/null || true"
+        hooks["PreToolUse"] = [{
+            "matcher": "Edit|MultiEdit",
+            "hooks": [{"type": "command", "command": command, "timeout": 30}],
+        }]
+    return json.dumps({"hooks": hooks})
+
+
+def edit_hook_notes(work: Path, on: bool) -> Dict[str, Any]:
+    """The notes that the edit-context hook gave in a run, from its state next to the index.
+
+    Claude Code does not write `additionalContext` to the stream, so the state file is the
+    record. Empty for a run without the hook."""
+    if not on:
+        return {}
+    from nexus_mcp.evaluate import context_hook
+
+    notes = context_hook.read_state(work / ".nexus")["notes"]
+    return {
+        "edit_hook_spoke": len(notes),
+        "edit_hook_chars": sum(n.get("chars", 0) for n in notes),
+        "edit_hook_files": [n.get("file") for n in notes],
+    }
+
+
+def stop_hook_settings(nexus_bin: Path) -> str:
+    """The `--settings` JSON with the `Stop` hook only."""
+    return hook_settings(nexus_bin, stop=True)
 
 
 def build_command(
     task: Dict[str, Any], condition: str, model: str, config_dir: Path,
     effort: Optional[str] = None, budget: float = DEFAULT_BUDGET_USD,
+    stop_hook: bool = False, edit_hook: bool = False,
 ) -> Dict[str, Any]:
-    """The (argv, env, isolation_mode) of one run. Pure: nothing is started."""
-    return cond.build_run(
+    """The (argv, env, isolation_mode) of one run. Pure: nothing is started.
+
+    `stop_hook` adds the plugin's `Stop` hook and `edit_hook` the edit-context hook to a
+    `nexus` run; a `baseline` run never has them.
+    """
+    built = cond.build_run(
         condition, task_prompt(task), model, budget, config_dir,
         builtin_tools=CHANGE_TOOLS, effort=effort,
         allowed_tools=allowed_tools(task), disallowed_tools=CHANGE_DISALLOWED,
     )
+    if (stop_hook or edit_hook) and cond.split_condition(condition)[0] == "nexus":
+        argv = built["argv"]
+        at = argv.index("--")  # the prompt follows `--`
+        nexus_bin = Path(sys.executable).with_name("nexus-mcp-ci")
+        settings = hook_settings(nexus_bin, stop=stop_hook, edit=edit_hook)
+        built["argv"] = argv[:at] + ["--settings", settings] + argv[at:]
+    return built
 
 
 def agent_env(task: Dict[str, Any], env: Dict[str, str], project: Path) -> Dict[str, str]:
@@ -138,7 +204,7 @@ def cached_index(task: Dict[str, Any], work: Path) -> None:
 def run_once(
     task: Dict[str, Any], condition: str, rep: int, model: str, config_dir: Path,
     effort: Optional[str], budget: float, timeout_s: int, version: str,
-    raw_dir: Optional[Path] = None,
+    raw_dir: Optional[Path] = None, stop_hook: bool = False, edit_hook: bool = False,
 ) -> Dict[str, Any]:
     """One agent run on a fresh copy of the project, scored. Raises on a usage limit.
 
@@ -159,7 +225,9 @@ def run_once(
                 cached_index(task, work)
             else:
                 index_copy(work)
-        built = build_command(task, condition, model, config_dir, effort, budget)
+        built = build_command(
+            task, condition, model, config_dir, effort, budget, stop_hook, edit_hook
+        )
         built["env"] = agent_env(task, built["env"], work)
         started = time.time()
         proc = subprocess.Popen(
@@ -191,6 +259,7 @@ def run_once(
             m in (trace.final_answer or "").lower() for m in runner.USAGE_LIMIT_MARKERS
         ):
             raise runner.UsageLimitReached(trace.final_answer)
+        notes = edit_hook_notes(work, edit_hook and base == "nexus")  # before the index goes
         shutil.rmtree(work / ".nexus", ignore_errors=True)
         seen = score.relative(trace.seen_before_first_edit, work)
         edited = score.relative(trace.edited_files, work)
@@ -205,6 +274,10 @@ def run_once(
         "kind": task["kind"], "language": task["language"], "condition": condition,
         "rep": rep, "model": model, "effort": effort, "claude_version": version,
         "isolation_mode": built["isolation_mode"], "timed_out": timed_out,
+        "stop_hook": stop_hook and base == "nexus",
+        "stop_hook_spoke": stdout.count(HOOK_MARKER),
+        "edit_hook": edit_hook and base == "nexus",
+        **notes,
         "wall_seconds": round(wall_s, 2), "tool_call_counts": trace.tool_call_counts,
         "total_tokens": trace.total_tokens, "fresh_tokens": trace.fresh_tokens,
         "total_cost_usd": trace.total_cost_usd, "num_turns": trace.num_turns,
@@ -232,6 +305,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--go", action="store_true", help="Spend money: really run the plan")
     p.add_argument("--save-raw", action="store_true",
                    help="Keep the raw stream-json of each run under results/raw/<out stem>/")
+    p.add_argument("--stop-hook", action="store_true",
+                   help="Give the nexus condition the plugin's Stop hook (ADR-032 step 1)")
+    p.add_argument("--edit-hook", action="store_true",
+                   help="Give the nexus condition the edit-context hook (ADR-032 step 2)")
     p.add_argument("--max-total-usd", type=float, default=None,
                    help="Stop before a run when the recorded cost of this command reaches this")
     args = p.parse_args(argv)
@@ -276,7 +353,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             record = run_once(
                 task, name, rep, args.model, config_dir, args.effort, args.budget,
-                args.timeout, version, raw_dir=raw_dir,
+                args.timeout, version, raw_dir=raw_dir, stop_hook=args.stop_hook,
+                edit_hook=args.edit_hook,
             )
         except runner.UsageLimitReached:
             print("Usage limit reached. Run the same command later.", file=sys.stderr)

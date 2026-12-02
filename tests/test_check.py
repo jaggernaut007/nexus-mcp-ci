@@ -21,6 +21,7 @@ from nexus_mcp.parsing.astgrep_parser import AstGrepParser
 from nexus_mcp.persistence.store import GraphPersistence
 
 _GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
+MAX_FILES = check.MAX_STRONG_REFERENCE_FILES + 1
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -143,6 +144,64 @@ class TestSignatureOf:
     def test_signature_of_string_with_parenthesis_inside(self):
         params, _ = check.signature_of('def f(a=")"):\n    pass')
         assert params == 'a=")"'
+
+
+class TestParamsFit:
+    @pytest.mark.parametrize(
+        "old,new,fits",
+        [
+            ("self, obj=None, id=None", "self, obj=None, id=None, model=None", True),
+            ('salt, value, key, algorithm="sha1"', "salt, value, key, algorithm=None", True),
+            ("a, b", "a, b, *args, **kwargs", True),
+            ("a: int", "a: int | str", True),
+            ("a, *, flag=False", "a, *, flag=False, other=1", True),
+            ("a, b", "a, b, c", False),  # a new required parameter
+            ("a, b", "b, a", False),  # reordered
+            ("a, b", "a, c", False),  # renamed
+            ("a, b=1", "a, b", False),  # the default is gone
+            ("a, b", "a, *, b", False),  # now keyword-only
+            ("a, *args", "a", False),
+            ("a, *, flag", "a, **kw", True),
+        ],
+    )
+    def test_params_fit_python(self, old, new, fits):
+        assert check.params_fit(old, new, "m.py") is fits
+
+    @pytest.mark.parametrize(
+        "old,new,fits",
+        [
+            ("a: number, b: number", "a: number, b: number, c?: number", True),
+            ("a, b", "x, y", True),  # JS passes by position
+            ("a, b = 1", "a, b = 2, c = 3", True),
+            ("a, ...rest", "a, ...rest", True),
+            ("a: Map<string, number>", "a: Map<string, number>, b?: T", True),
+            ("a, b", "a, b, c", False),
+            ("a, b = 1", "a, b", False),
+            ("a, ...rest", "a, b", False),
+        ],
+    )
+    def test_params_fit_js_and_ts(self, old, new, fits):
+        assert check.params_fit(old, new, "m.ts") is fits
+
+
+class TestStillBound:
+    @pytest.mark.parametrize(
+        "text,bound",
+        [
+            ("from exceptions import NotRegistered\n", True),
+            ("from exceptions import (\n    AlreadyRegistered,\n    NotRegistered,\n)\n", True),
+            ("from x import Other as NotRegistered\n", True),
+            ("from x import NotRegistered as Other\n", False),
+            ("NotRegistered = Other\n", True),
+            ("def f():\n    NotRegistered = 1\n", False),  # a local name
+            ("from x import y\n\n\ndef f():\n    raise NotRegistered\n", False),
+            ("import { NotRegistered } from './exceptions';\n", True),
+            ("export { NotRegistered } from './exceptions';\n", True),
+            ("# NotRegistered moved\n", False),
+        ],
+    )
+    def test_still_bound_imports_and_aliases(self, text, bound):
+        assert check.still_bound(text.splitlines(), "NotRegistered") is bound
 
 
 class TestInnermost:
@@ -320,6 +379,168 @@ class TestRunCheck:
         report = _run(repo, store)
         kinds = {(f.kind, f.file) for f in report.findings}
         assert ("reference_untouched", "plugin.py") in kinds
+
+    def test_run_check_new_optional_parameter_is_medium_not_high(self, repo):
+        # cac94dd8: `get_content_type(self, obj=None, id=None, using=None, model=None)`.
+        store = _commit_and_index(repo, PY_BASE)
+        _write(repo, {"lib.py": "def total(a, b, c=0):\n    return a + b + c\n"})
+        report = _run(repo, store)
+        (symbol,) = report.changed_symbols
+        assert (symbol.signature_changed, symbol.signature_breaks) == (True, False)
+        assert ("untouched_caller", "app.py", "medium") in _kinds(report)
+        assert check.exit_code(report, "high") == 0
+        assert "old calls still fit" in report.findings[0].reason
+
+    def test_run_check_ts_new_optional_parameter_is_medium_not_high(self, repo):
+        store = _commit_and_index(repo, TS_BASE)
+        _write(repo, {"lib.ts": "export const total = (a: number, b: number, c?: number) => a;\n"})
+        report = _run(repo, store)
+        assert ("untouched_caller", "app.ts", "medium") in _kinds(report)
+        assert check.exit_code(report, "high") == 0
+
+    def test_run_check_moved_class_that_its_old_file_imports_is_low(self, repo):
+        # 2584783f: the exceptions moved to `exceptions.py`; `sites.py` imports them back.
+        store = _commit_and_index(repo, {
+            "sites.py": (
+                "class NotRegistered(Exception):\n    pass\n\n\n"
+                "def unregister(name):\n    raise NotRegistered(name)\n"
+            ),
+            "app.py": (
+                "from sites import NotRegistered\n\n\ndef run():\n    raise NotRegistered()\n"
+            ),
+        })
+        _write(repo, {
+            "exceptions.py": "class NotRegistered(Exception):\n    pass\n",
+            "sites.py": (
+                "from exceptions import NotRegistered\n\n\n"
+                "def unregister(name):\n    raise NotRegistered(name)\n"
+            ),
+        })
+        report = _run(repo, store)
+        statuses = {s.key: s.status for s in report.changed_symbols}
+        assert statuses["sites.py::class::NotRegistered"] == "moved"
+        assert {f.severity for f in report.findings} <= {"low"}
+        assert check.exit_code(report, "high") == 0
+
+    def test_run_check_removed_name_on_a_source_code_line_is_high(self, repo):
+        # 0a0f9b4a: the missed site names the removed function with no call edge.
+        store = _commit_and_index(repo, {
+            **PY_BASE,
+            "lib.py": "def total_amount_for_order(a):\n    return a\n\n\ndef keep():\n    pass\n",
+            "plugin.py": "REGISTRY = {'t': 'total_amount_for_order'}\n",
+            "notes.py": "# total_amount_for_order is old\nX = 1\n",
+            "tests/test_plugin.py": "NAME = 'total_amount_for_order'\n",
+        })
+        _write(repo, {"lib.py": "def keep():\n    pass\n"})
+        report = _run(repo, store)
+        found = {
+            f.file: f.severity for f in report.findings if f.kind == "reference_untouched"
+        }
+        assert found == {
+            "plugin.py": "high", "notes.py": "medium", "tests/test_plugin.py": "medium",
+        }
+
+    def test_run_check_removed_override_text_use_is_not_high(self, repo):
+        # 2b582387: a subclass lost `alter_db_table`; the base method still answers.
+        store = _commit_and_index(repo, {
+            "base.py": "class Editor:\n    def alter_db_table(self, t):\n        return t\n",
+            "sub.py": (
+                "from base import Editor\n\n\nclass Sub(Editor):\n"
+                "    def alter_db_table(self, t):\n        return t\n\n    def keep(self):\n"
+                "        pass\n"
+            ),
+            "ops.py": "def run(editor):\n    return editor.alter_db_table('x')\n",
+            "oracle.py": (
+                "from base import Editor\n\n\nclass Oracle(Editor):\n"
+                "    def alter_db_table(self, t):\n        return t\n"
+            ),
+        })
+        _write(repo, {
+            "sub.py": "from base import Editor\n\n\nclass Sub(Editor):\n    def keep(self):\n"
+            "        pass\n",
+        })
+        report = _run(repo, store)
+        assert not [f for f in report.findings if f.severity == "high"]
+
+    def test_run_check_removed_base_method_flags_its_override_as_high(self, repo):
+        # 4bbc27c8: the base method went; an override in a backend was the missed site.
+        store = _commit_and_index(repo, {
+            "base.py": (
+                "class Ops:\n    def where_clause_supported(self, e):\n        return True\n\n"
+                "    def keep(self):\n        pass\n"
+            ),
+            "oracle.py": (
+                "from base import Ops\n\n\nclass OracleOps(Ops):\n"
+                "    def where_clause_supported(self, e):\n        return False\n"
+            ),
+        })
+        _write(repo, {"base.py": "class Ops:\n    def keep(self):\n        pass\n"})
+        report = _run(repo, store)
+        assert ("reference_untouched", "oracle.py", "high") in _kinds(report)
+
+    def test_run_check_base_and_one_override_removed_flags_the_other_override(self, repo):
+        # 4bbc27c8 as the agents did it: base and MySQL removed, the Oracle override left.
+        base = (
+            "class Ops:\n    def where_clause_supported(self, e):\n        return True\n\n"
+            "    def keep(self):\n        pass\n"
+        )
+        sub = (
+            "from base import Ops\n\n\nclass {0}(Ops):\n"
+            "    def where_clause_supported(self, e):\n        return False\n\n"
+            "    def keep(self):\n        pass\n"
+        )
+        store = _commit_and_index(repo, {
+            "base.py": base, "mysql.py": sub.format("MysqlOps"),
+            "oracle.py": sub.format("OracleOps"),
+        })
+        _write(repo, {
+            "base.py": "class Ops:\n    def keep(self):\n        pass\n",
+            "mysql.py": "from base import Ops\n\n\nclass MysqlOps(Ops):\n"
+            "    def keep(self):\n        pass\n",
+        })
+        report = _run(repo, store)
+        assert ("reference_untouched", "oracle.py", "high") in _kinds(report)
+
+    def test_run_check_changed_base_and_removed_override_flag_the_sibling(self, repo):
+        # 4bbc27c8: the base changed, the MySQL override went, the Oracle one was missed.
+        sub = (
+            "from base import Ops\n\n\nclass {0}(Ops):\n"
+            "    def where_clause_supported(self, e):\n        return False\n\n"
+            "    def keep(self):\n        pass\n"
+        )
+        base = "class Ops:\n    def where_clause_supported(self, e):\n        return {0}\n"
+        store = _commit_and_index(repo, {
+            "base.py": base.format("True"),
+            "mysql.py": sub.format("MysqlOps"), "oracle.py": sub.format("OracleOps"),
+        })
+        _write(repo, {
+            "base.py": base.format("e"),
+            "mysql.py": "from base import Ops\n\n\nclass MysqlOps(Ops):\n"
+            "    def keep(self):\n        pass\n",
+        })
+        report = _run(repo, store)
+        assert ("sibling_override", "oracle.py", "high") in _kinds(report)
+
+    def test_run_check_removed_common_word_text_use_is_not_high(self, repo):
+        # 2abf417c: a removed `test` function; the word is on code lines everywhere.
+        files = {f"m{i}.py": f"def use{i}():\n    return 'run the testable test'\n"
+                 for i in range(MAX_FILES)}
+        store = _commit_and_index(repo, {
+            **files, "lib.py": "def test():\n    pass\n\n\ndef keep():\n    pass\n",
+        })
+        _write(repo, {"lib.py": "def keep():\n    pass\n"})
+        report = _run(repo, store)
+        assert not [f for f in report.findings if f.severity == "high"]
+
+    def test_run_check_removed_dunder_text_use_is_not_high(self, repo):
+        store = _commit_and_index(repo, {
+            "lib.py": "class Box:\n    def __bool__(self):\n        return True\n\n"
+            "    def keep(self):\n        pass\n",
+            "other.py": "class Other:\n    def __bool__(self):\n        return False\n",
+        })
+        _write(repo, {"lib.py": "class Box:\n    def keep(self):\n        pass\n"})
+        report = _run(repo, store)
+        assert not [f for f in report.findings if f.severity == "high"]
 
     def test_run_check_no_index_raises_exit_code_3(self, repo):
         _write(repo, PY_BASE)

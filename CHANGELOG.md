@@ -4,6 +4,93 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed: prompt gaps in 5 mined change-safety tasks (2026-12-01)
+
+- **Prompts.** `django-4bbc27c8`, `django-57c8c8b1`, `django-65a9f141`, `django-e4d012ca` and
+  `flask-c17f3793` now name the details that their hidden tests check. The owner reviewed each one.
+- **Runner text.** `task_prompt` says that Bash runs only commands that start with the test
+  command, and that a script, a heredoc or a pipe is refused. A test checks it against
+  `bash_pattern`.
+- **Live, both conditions, 3 reps:** 1 / 15 → 14 / 15 safe in each condition. Cost per safe
+  change $1.198 → $0.147 (Grep and Read) and $1.274 → $0.132 (Nexus-MCP); wall time per safe
+  change about 440 s → 64 s and 59 s. Kept (`docs/EVALS.md`). The other 25 tasks keep their old
+  records until a full rerun.
+
+### Added: `nexus-mcp-ci context`, the edit-context note (ADR-032 step 2, 2026-11-29)
+
+- **`nexus-mcp-ci context FILE[:START-END]`** prints what depends on a part of a file: the
+  callers in other files, the same method in the related classes, the subclasses, and the
+  test files that name it (none for a name in more than 10 test files).
+- **`nexus-mcp-ci context --hook`** is a Claude Code `PreToolUse` hook on `Edit` and
+  `MultiEdit`. On the first edit of each source file in a session it gives that note to the
+  model as `additionalContext` (at most 900 characters); the edit runs as before. It always
+  exits 0. The plugin does not ship it yet: it ships only after the keep rule passes.
+- **Runner.** `benchmarks/change_safety/run.py --edit-hook`. Claude Code does not write
+  `additionalContext` to the stream-json, so the hook records its notes next to the index
+  and the run record gets `edit_hook_spoke`, `edit_hook_chars` and `edit_hook_files`.
+- **Offline replay** of the 180 hard-set and 2026-11-27 runs (both conditions, free): a note in
+  167 runs, 2.1 notes and 911 characters a run (about 230 tokens), 1.2 s a note on Django. Of
+  the 62 runs that missed a gold file or a site, a note named the missed file in 13: all 3 of
+  `django-4bbc27c8` with the Oracle override, 5 of 6 `flask-fbb6f0bc` (`Flask.do_teardown_request`
+  "called from `src/flask/ctx.py`"), 4 of `django-85ac3359` and 1 of `django-2b582387` (safe
+  anyway). It cannot name a file that the change must add a new method to (`django-59bea9ef`).
+- **Live (2026-12-01): discarded.** Nexus-MCP condition, the note only, 3 reps. The 18 tasks:
+  34 / 54 safe, $0.111 and 43.1 s per safe change, against 35 / 54, $0.111 and 44.6 s with no
+  hook. The 12 hard tasks: 25 / 36 safe, $0.379 and 117.2 s, against 29 / 36, $0.273 and
+  86.7 s. The note came in 77 of 90 runs; `flask-fbb6f0bc` and `django-4bbc27c8` stayed unsafe.
+  The command stays; the plugin does not ship the hook (`docs/EVALS.md`).
+
+### Fixed: the false alarms of `check` and its `Stop` hook (ADR-032, 2026-11-29)
+
+- **Signature changes.** A changed parameter list is `high` only when an old call no longer
+  fits (`params_fit`, Python and JS/TS). A new parameter with a default, a changed default and
+  a changed annotation are `medium` ("changed its signature, but old calls still fit").
+- **Moved names.** A removed class or function that its old file still imports or assigns
+  (`still_bound`) is `moved`, and its callers are `low`.
+- **Text uses.** A text use of a removed name on a code line of a source file is `high` when
+  the name is distinct (not a dunder, at most 2 other definitions, not a removed override of a
+  base method) and on at most 5 source files. Before, it was always `medium`.
+- **New kind `sibling_override` (`high`).** The diff changed a base method and removed one
+  override of it, but left another override unchanged.
+- **Hook text.** A repeated line is given once.
+- **`benchmarks/change_safety/replay.py`.** It replays the edits of recorded runs offline and
+  runs `check` on them, free.
+- **Before and after, offline replay of recorded runs** (no live run, $0):
+
+  | Runs | `high` in a safe run (false alarm), before → after | Runs with a missed site that get a `high` finding, before → after | Unsafe runs that get a `high` finding, before → after |
+  |---|---|---|---|
+  | 90 runs with the `Stop` hook (the rules were tuned on these) | 13 → 1 | 0 / 3 → 3 / 3 | 1 → 4 |
+  | 180 held-out runs, both conditions | 31 → 6 | 0 / 4 → 4 / 4 | 2 → 6 |
+
+  The replay of the old code gives `high` in the same 14 hook runs where the live hook spoke.
+  6 of the 7 remaining false alarms are real signature breaks that the hidden tests do not
+  reach; 1 is a method rewritten as `@overload` stubs, which gets new keys.
+  A partial fix of `django-0a0f9b4a` now gets the missed `datastructures.py:76` as `high`.
+- **Live, the 18 tasks of 2026-11-27, Nexus-MCP condition with the hook, 3 reps ($3.86).**
+
+  | Condition | Safe | Cost per safe change | Wall per safe change | Hook spoke |
+  |---|---|---|---|---|
+  | No hook | 35 / 54 | $0.111 | 44.6 s | - |
+  | Hook, old `check` | 33 / 54 | $0.127 | 57.4 s | 6 runs, all safe already |
+  | Hook, fixed `check` | 34 / 54 | $0.114 | 51.4 s | 3 runs, all `django-4bbc27c8` |
+
+  **Kept** against the hook that the plugin ships: the cost per safe change falls by 10%, the
+  wall time by 10%, and the safe count does not fall. The hook in the benchmark condition
+  stays off: against no hook it is 1 safe run lower (noise on 3 reps) and about 2 s slower a
+  run (`check` runs at each stop). The 3 times it spoke it named the missed Oracle override;
+  each time the agent read it and kept the override, on purpose.
+
+### Change-safety: the plugin `Stop` hook measured (ADR-032 step 1, 2026-11-28)
+
+- **Runner.** `benchmarks/change_safety/run.py --stop-hook` gives the Nexus-MCP condition the
+  plugin's `Stop` hook through `--settings`. Records get `stop_hook` and `stop_hook_spoke`.
+- **Tried and discarded: the `Stop` hook in the Nexus-MCP condition.** Hard set 30 / 36 safe,
+  $0.276 and 102.0 s per safe change (without: 29 / 36, $0.273, 86.7 s). The 18 tasks of
+  2026-11-27: 33 / 54, $0.127, 57.4 s (without: 35 / 54, $0.111, 44.6 s). The hook spoke in
+  14 of 90 runs and made none of them safer; most of what it said was a false alarm about a
+  parameter change that the callers still fit. The plugin keeps the hook as it is; the
+  benchmark condition does not use it. Details in `docs/EVALS.md`.
+
 ## [3.0.0] - 2026-11-28
 
 ### Change-safety results on hard tasks (2026-11-28, Claude Sonnet, 12 Django tasks × 3 reps)

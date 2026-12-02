@@ -642,3 +642,169 @@ only when it passes. The Nexus-MCP condition ran again on the 12 hard tasks, 3 r
 - `django-b9838c65` 1 / 3 (3 / 3 before) and `django-2b582387` 1 / 3 (2 / 3) fall too. With 3
   reps a task moves by 1 or 2 safe runs from noise alone, so the per-task changes are weak
   evidence; the total falls by 4 and the cost per safe change rises by 39%.
+
+### Tried and discarded (2026-11-28): the plugin `Stop` hook in the Nexus-MCP condition (ADR-032 step 1)
+
+The change-safety runner never loaded the `Stop` hook of ADR-027. `--stop-hook` gives it to
+the Nexus-MCP condition through `--settings`, with the `nexus-mcp-ci` of this checkout. Same
+tasks, settings and prompts (the fixed `django-2584783f`) as the runs it is compared with.
+
+| Set | Hook | Safe | Cost per safe change | Wall per safe change | Runs with a missed site | Hook spoke |
+|---|---|---|---|---|---|---|
+| 12 hard tasks | no | 29 / 36 | $0.273 | 86.7 s | 1 | - |
+| 12 hard tasks | yes | 30 / 36 | $0.276 | 102.0 s | 0 | 8 runs |
+| 18 tasks of 2026-11-27 | no | 35 / 54 | $0.111 | 44.6 s | 2 | - |
+| 18 tasks of 2026-11-27 | yes | 33 / 54 | $0.127 | 57.4 s | 3 | 6 runs |
+
+- **The hook made no run safer.** It spoke in 14 runs on 5 tasks, and those tasks were as safe
+  as before (all 3 / 3, except `django-2abf417c` 2 / 3). The safe counts that moved are on
+  tasks where it was quiet, so they are noise.
+- **What it said was mostly a false alarm.** It names callers of a function "which changed its
+  parameters", for a change that the callers still fit (`get_content_type` in
+  `django-cac94dd8`, test calls of `app_template_filter` in `flask-daf1510a`). On a partial fix
+  of `django-0a0f9b4a` (offline) the file that the change missed was only `medium`
+  (a text match, no call edge), so the hook did not name it.
+- **It costs.** A run where the hook spoke cost about 2 to 3 times a quiet run of the same set
+  (hard set: $0.458 and 152 s against $0.165 and 66 s). Each turn end also runs `check`.
+
+### The false alarms of `check`, fixed offline (2026-11-29)
+
+`benchmarks/change_safety/replay.py` rebuilds the work tree of a recorded run: the task at its
+base commit, the cached index, then the `Edit`, `MultiEdit` and `Write` calls of the raw trace.
+For a run where the hook spoke it stops at the first hook message. Then it runs `check` with
+the old code (a copy of `src/` first on `PYTHONPATH`) and with the new code. It is free. The
+replay of the old code gives `high` in exactly the 14 runs where the live hook spoke, and in no
+other run. Records: `benchmarks/runs/change-safety-2026-11-29/check-replay-*.jsonl`.
+
+What the 14 alarms were:
+
+| Task | What `check` said | What was true |
+|---|---|---|
+| `django-2584783f` (3 runs) | `AlreadyRegistered`, `NotRegistered` "removed" | They moved to `exceptions.py`; `sites.py` imports them back |
+| `django-cac94dd8` (3) | `get_content_type` "changed its parameters" | A new `model=None`: every old call fits |
+| `django-0f4fff79` (3) | `salted_hmac`, `base64_hmac` "changed its parameters" | A changed default (`algorithm`): every old call fits |
+| `flask-daf1510a` (3) | `app_template_filter` and 5 more "changed their parameters" | The decorators got new parameter lists that every old call fits (`params_fit`) |
+| `django-2abf417c` (2) | `set_up_test_model`; `alter_index_together` | A removed parameter; a removed method that tests still call (the run failed) |
+
+The fix (ADR-032, "Result of the severity fix"): `params_fit`, `still_bound`,
+`distinct_removal` and `sibling_override`. The rules were tuned on the 90 hook runs, so the 180
+runs without the hook (the hard set and the 18 tasks, both conditions) are the held-out check.
+
+| Runs | `high` in a safe run, before → after | Runs with a missed site and a `high` finding, before → after | Unsafe runs with a `high` finding, before → after |
+|---|---|---|---|
+| 90 hook runs | 13 → 1 | 0 / 3 → 3 / 3 | 1 → 4 |
+| 180 held-out runs | 31 → 6 | 0 / 4 → 4 / 4 | 2 → 6 |
+
+- **The missed sites.** `django-4bbc27c8` (3 hook runs, 2 held out): every agent changed
+  `BaseDatabaseOperations.conditional_expression_supported_in_where_clause` and removed the MySQL
+  override, but left the Oracle one (`sibling_override`). `django-2b582387` (1 held out): the
+  removed `supports_atomic_references_rename` is still on a code line of `base/features.py`.
+- **What is left.** 6 of the 7 remaining false alarms are a real signature break whose callers
+  the hidden tests do not reach (a removed parameter of `set_up_test_model`, 5 runs; of
+  `alter_db_table` in a held-out run). In 1 run (`flask-daf1510a`) the agent wrote the
+  decorators as `@overload` stubs: the keys of the methods changed, so they look removed.
+- **First tries that the replay caught.** Text uses as `high` with no filter: 11 new false
+  alarms (`__init__`, `__bool__`, `test`, `Meta`, removed overrides). A filter for a removed
+  override with no check of the base: the `django-4bbc27c8` catch was lost, because the agents
+  changed the base method too.
+
+Live (2026-11-29), the 18 tasks of 2026-11-27, the Nexus-MCP condition, 3 reps, $3.86.
+Records: `benchmarks/runs/change-safety-2026-11-29/`.
+
+| Condition | Safe | Cost per safe change | Wall per safe change | Runs with a missed site | Hook spoke |
+|---|---|---|---|---|---|
+| No hook | 35 / 54 | $0.111 | 44.6 s | 2 | - |
+| Hook, old `check` | 33 / 54 | $0.127 | 57.4 s | 3 | 6 runs, all safe already |
+| Hook, fixed `check` | 34 / 54 | $0.114 | 51.4 s | 3 | 3 runs, all `django-4bbc27c8` |
+
+- **Kept against the shipped hook.** Cost and wall time per safe change fall by 10%, and the
+  safe count does not fall. A quiet run costs what a run with no hook costs ($0.0715 against
+  $0.0717) and takes about 2 s more, the time of `check` at each stop.
+- **The hook in the benchmark condition stays off.** Against no hook it is 1 safe run lower
+  (`django-21c51c26` 2 / 3 → 1 / 3 and `django-3b161e60` 2 / 3 → 3 / 3, both with a quiet hook,
+  so noise) and slower.
+- **It named the right site; the agent said no.** In all 3 `django-4bbc27c8` runs the hook named
+  the Oracle override at `oracle/operations.py:708`. Each agent read the file and kept the
+  override: "it is stricter than the new base logic". The real commit changed it. A hook can
+  bring the site to the agent; it cannot make the agent agree.
+
+### The edit-context note, replayed offline (ADR-032 step 2, 2026-11-29)
+
+Before each first edit of a file in the 180 hard-set and 2026-11-27 runs (both conditions, no
+hook), the replay ran `context_hook.context_note` on the tree as it was then. Records:
+`benchmarks/runs/change-safety-2026-11-29/context-replay.jsonl`.
+
+| Measure | Value |
+|---|---|
+| Runs with a note | 167 / 180 |
+| Notes a run | 2.1 |
+| Characters a run | 911 (about 230 tokens; at most 3,541) |
+| Time of a note on Django | about 1.2 s (graph load and a text search) |
+| Runs that missed a gold file or a site | 62 (19 of them safe anyway) |
+| ... where a note named the missed file | 13 |
+
+- **Where it names the miss.** `flask-fbb6f0bc` (5 of 6 runs, all unsafe): "`Flask.do_teardown_request`:
+  called from `src/flask/ctx.py (AppContext.pop)`", the file that every unsafe run left out.
+  `django-4bbc27c8` (3 of 6, all unsafe): the Oracle override. `django-85ac3359` (4) and
+  `django-2b582387` (1) were safe anyway.
+- **Where it cannot.** `django-59bea9ef`, `django-1ec3f096`, `django-57c8c8b1` and others miss
+  files that the change must add new code to; nothing in the graph points there yet.
+- **The live run decides.** About 230 tokens a run against a few more safe runs on 2 tasks.
+
+### The edit-context note, live (ADR-032 step 2, 2026-12-01): discarded
+
+The Nexus-MCP condition with `--edit-hook` only (no `Stop` hook), 3 reps, Claude Sonnet, the
+build of `2e8178b`. The no-hook rows are the Nexus-MCP side of 2026-11-27 and 2026-11-28
+(`django-2584783f` from its rerun). Records: `benchmarks/runs/change-safety-2026-11-30/`.
+
+| Set | Condition | Safe | Cost per safe change | Wall per safe change | Cost a run |
+|---|---|---|---|---|---|
+| 18 tasks | no hook | 35 / 54 | $0.111 | 44.6 s | $0.072 |
+| 18 tasks | note | 34 / 54 | $0.111 | 43.1 s | $0.070 |
+| hard set | no hook | 29 / 36 | $0.273 | 86.7 s | $0.220 |
+| hard set | note | 25 / 36 | $0.379 | 117.2 s | $0.263 |
+
+- **The note came.** In 44 of 54 runs (1.4 notes, 596 characters a run) and in 33 of 36 hard
+  runs (2.6 notes, 1,115 characters a run).
+- **It did not make the target tasks safe.** `flask-fbb6f0bc`: a note on `src/flask/app.py` in
+  each run, 0 / 3 safe, as before (hidden tests fail). `django-4bbc27c8`: a note on the base
+  `operations.py` in 2 runs, 0 / 3 safe, and the Oracle site missed in all 3 (1 / 3 safe with no
+  hook). The hook does not keep the note text, so this record cannot show which callers it named.
+- **The hard set lost 4 safe runs.** `django-2abf417c` 3 / 3 → 1 / 3 (and $0.85 → $1.41 a
+  run), `django-b9838c65` 3 / 3 → 1 / 3, `django-2b582387` 2 / 3 → 1 / 3; `django-e4d012ca`
+  0 / 3 → 1 / 3. The losses are failed hidden tests, not missed sites. With 3 reps a task, a
+  part of this can be noise, but no task shows a gain that the note explains.
+- **Keep rule:** the safe count falls on both sets, and the cost per safe change rises on the
+  hard set. The note is not kept; the plugin does not ship the hook.
+
+### Prompt gaps fixed in 5 mined tasks (2026-12-01): kept
+
+In 5 tasks, the hidden tests checked details that the prompt did not give, and the Bash rule
+refused the test commands that some agents wrote. The fix names those details in the prompts and
+says in `task_prompt` which Bash command the rule allows. Both conditions, 3 reps, Claude Sonnet.
+The "before" rows are the same tasks in the runs of 2026-11-27 and 2026-11-28. The "after" rows use
+the last prompt of each task. Records: `benchmarks/runs/change-safety-2026-12-01/`.
+
+| Condition | Safe, before | Safe, after | Cost per safe change | Wall per safe change |
+|---|---|---|---|---|
+| Grep and Read | 1 / 15 | 14 / 15 | $1.198 → $0.147 | ~440 s → 64 s |
+| Nexus-MCP | 1 / 15 | 14 / 15 | $1.274 → $0.132 | ~440 s → 59 s |
+
+| Task | Safe, before | Safe, after |
+|---|---|---|
+| `django-57c8c8b1` | 0 / 6 | 6 / 6 |
+| `django-e4d012ca` | 1 / 6 | 6 / 6 |
+| `django-4bbc27c8` | 1 / 6 | 6 / 6 |
+| `flask-c17f3793` | 0 / 6 | 6 / 6 |
+| `django-65a9f141` | 0 / 6 | 4 / 6 |
+
+- **No run had every test call refused** (0 / 30 in the first rerun).
+- **Softer prompts failed.** With the WHERE-clause rule removed, `django-4bbc27c8` was 0 / 6
+  (`WHERE (...) = True` for a `Q` filter). With the `_session` instruction written as a
+  description, `flask-c17f3793` was 0 / 6. With `_session` explicit, it was still 0 / 6: the real
+  commit also removes the marks in the session class, so `permanent` in `save_session` marked the
+  session. The last sentence of the prompt gives this, and the task is 6 / 6.
+- **`django-65a9f141` rep 2** raised `ImportError` in both conditions where the hidden test
+  expects `TypeError`. This is an agent error; the prompt stays.
+- **Caveat.** The other 25 tasks still have records from the old runner text. A full rerun
+  gives the next clean comparison of the two conditions. Spend: $5.71.

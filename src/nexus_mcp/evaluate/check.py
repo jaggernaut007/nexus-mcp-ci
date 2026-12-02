@@ -94,16 +94,18 @@ class ChangedSymbol:
     name: str
     file: str
     kind: str
-    status: str  # modified, added or removed
+    status: str  # modified, added, removed, or moved (removed, but the file still imports it)
     line: int
     signature_changed: bool = False
+    # The new parameters do not accept every old call (`params_fit`). Only this is `high`.
+    signature_breaks: bool = False
 
 
 @dataclass
 class Finding:
     severity: str
     # untouched_caller, caller_lines_unchanged, transitive_caller, reference_untouched,
-    # boundary_untouched, boundary_lines_unchanged
+    # boundary_untouched, boundary_lines_unchanged, sibling_override
     kind: str
     symbol: str  # the key of the changed symbol
     name: str
@@ -288,6 +290,149 @@ def signature_of(text: str) -> Tuple[str, str]:
         if colon:
             annotation = colon.group(1)
     return params, " ".join(annotation.split())
+
+
+@dataclass(frozen=True)
+class _Param:
+    name: str
+    kind: str  # positional, keyword, var_positional or var_keyword
+    optional: bool
+
+
+def _split_params(params: str, angle: bool = False) -> List[str]:
+    """The parameters of a parameter list, split at the commas outside any bracket or
+    string. `angle` also counts `<...>` as a bracket (TypeScript generics)."""
+    opening, closing = ("([{<", ")]}>") if angle else ("([{", ")]}")
+    out: List[str] = []
+    current: List[str] = []
+    depth, quote = 0, ""
+    for i, ch in enumerate(params):
+        if quote:
+            current.append(ch)
+            if ch == quote and params[i - 1] != "\\":
+                quote = ""
+            continue
+        if ch in "\"'`":
+            quote = ch
+        elif ch in opening:
+            depth += 1
+        elif ch in closing:
+            depth = max(depth - 1, 0)
+        if ch == "," and depth == 0:
+            out.append("".join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+    out.append("".join(current).strip())
+    return [p for p in out if p]
+
+
+def _python_params(params: str) -> List[_Param]:
+    out: List[_Param] = []
+    keyword_only = False
+    for raw in _split_params(params):
+        if raw == "/":
+            continue
+        if raw == "*":
+            keyword_only = True
+            continue
+        if raw.startswith("**"):
+            out.append(_Param(raw[2:].split(":")[0].strip(), "var_keyword", True))
+            continue
+        if raw.startswith("*"):
+            out.append(_Param(raw[1:].split(":")[0].strip(), "var_positional", True))
+            keyword_only = True
+            continue
+        name = re.split(r"[:=]", raw, maxsplit=1)[0].strip()
+        out.append(_Param(name, "keyword" if keyword_only else "positional", "=" in raw))
+    return out
+
+
+def _python_params_fit(old: List[_Param], new: List[_Param]) -> bool:
+    kinds = {p.kind for p in new}
+    for var in ("var_positional", "var_keyword"):
+        if any(p.kind == var for p in old) and var not in kinds:
+            return False
+    old_positional = [p.name for p in old if p.kind == "positional"]
+    new_positional = [p.name for p in new if p.kind == "positional"]
+    if new_positional[:len(old_positional)] != old_positional:
+        return False  # a call by position now fills another parameter
+    by_name = {p.name: p for p in new if p.kind in ("positional", "keyword")}
+    for p in old:
+        if p.kind not in ("positional", "keyword"):
+            continue
+        q = by_name.get(p.name)
+        if q is None:
+            if p.kind == "keyword" and "var_keyword" in kinds:
+                continue
+            return False
+        if p.optional and not q.optional:
+            return False
+    old_names = {p.name for p in old}
+    return all(
+        q.optional for q in new
+        if q.kind in ("positional", "keyword") and q.name not in old_names
+    )
+
+
+def _js_params(params: str) -> List[_Param]:
+    out: List[_Param] = []
+    for raw in _split_params(params, angle=True):
+        if raw.startswith("..."):
+            out.append(_Param(raw, "var_positional", True))
+            continue
+        optional = "=" in raw or bool(re.match(r"^[\w$]+\s*\?", raw))
+        out.append(_Param(raw, "positional", optional))
+    return out
+
+
+def _js_params_fit(old: List[_Param], new: List[_Param]) -> bool:
+    # A JS or TS call passes by position only, so names do not count.
+    for i, p in enumerate(old):
+        if p.kind == "var_positional":
+            return i < len(new) and new[i].kind == "var_positional"
+        if i >= len(new):
+            return any(q.kind == "var_positional" for q in new)
+        q = new[i]
+        if q.kind == "var_positional":
+            return True
+        if p.optional and not q.optional:
+            return False
+    return all(q.optional for q in new[len(old):])
+
+
+def params_fit(old_params: str, new_params: str, path: str) -> bool:
+    """True when every call that fits the old parameter list also fits the new one.
+
+    A new parameter with a default, a new `*args` or `**kwargs`, a changed default or a
+    changed annotation keeps old calls working. A removed or renamed parameter, a new
+    required one, or a reordered one does not. Types are not checked. Python and JS/TS
+    alike; JS/TS calls pass by position only, so a renamed parameter fits there.
+    """
+    if old_params == new_params:
+        return True
+    if Path(path).suffix.lower() in (".py", ".pyi"):
+        return _python_params_fit(_python_params(old_params), _python_params(new_params))
+    return _js_params_fit(_js_params(old_params), _js_params(new_params))
+
+
+def still_bound(lines: Sequence[str], name: str) -> bool:
+    """True when the text of a file still binds `name` at the start of a line: an import
+    (`from x import name`, `import x as name`, a JS `import { name }` or `export { name }`)
+    or an assignment. A class that moved to another module and is imported back has the
+    same callers as before, so its removal is not a break."""
+    text = "\n".join(lines)
+    n = re.escape(name)
+    word = rf"\b{n}\b(?!\s+as\b)"
+    patterns = (
+        rf"^\s*from\s+[\w.]+\s+import\s+[^\n(]*{word}",
+        rf"^\s*from\s+[\w.]+\s+import\s*\([^)]*{word}[^)]*\)",
+        rf"^\s*import\s+[\w.]+\s+as\s+{n}\b",
+        rf"^{n}\s*(?::[^=\n]+)?=(?!=)",  # module level only: a local name is not an alias
+        rf"^\s*(?:export\s+)?import\s*(?:type\s+)?\{{[^}}]*{word}[^}}]*\}}\s*from",
+        rf"^\s*export\s*\{{[^}}]*{word}[^}}]*\}}",
+    )
+    return any(re.search(p, text, re.M) for p in patterns)
 
 
 def _node_text(lines: Sequence[str], node: UniversalNode, limit: int = 40) -> str:
@@ -487,7 +632,12 @@ def changed_symbols(views: Views, diffs: List[FileDiff]) -> Tuple[List[ChangedSy
                 status = "removed"
             else:
                 status = "added"
-            sig = False
+            if (
+                status == "removed" and diff.status != "D"
+                and still_bound(_text_lines(views, "after", abs_path), node.name)
+            ):
+                status = "moved"
+            sig = breaks = False
             if (
                 status == "modified" and node.node_type == NodeType.FUNCTION
                 and not is_module_body(node)
@@ -496,10 +646,12 @@ def changed_symbols(views: Views, diffs: List[FileDiff]) -> Tuple[List[ChangedSy
                     _text_lines(views, "before", abs_path), before_by_key[key]
                 )
                 new_text = _node_text(_text_lines(views, "after", abs_path), after_by_key[key])
-                sig = signature_of(old_text) != signature_of(new_text)
+                old_sig, new_sig = signature_of(old_text), signature_of(new_text)
+                sig = old_sig != new_sig
+                breaks = sig and not params_fit(old_sig[0], new_sig[0], rel)
             out[key] = ChangedSymbol(
                 key=key, name=node.name, file=rel, kind=node.node_type.value, status=status,
-                line=node.location.start_line, signature_changed=sig,
+                line=node.location.start_line, signature_changed=sig, signature_breaks=breaks,
             )
     ordered = sorted(out.values(), key=lambda s: (s.file, s.line, s.key))
     return ordered, sorted(set(file_level))
@@ -507,6 +659,19 @@ def changed_symbols(views: Views, diffs: List[FileDiff]) -> Tuple[List[ChangedSy
 
 def _is_module_body_key(key: str) -> bool:
     return key.endswith("::<top-level>")
+
+
+def _why(symbol: ChangedSymbol) -> str:
+    """What happened to a changed symbol, for the reason text of a finding."""
+    if symbol.status == "removed":
+        return "was removed"
+    if symbol.status == "moved":
+        return "moved to another module; its old file still imports it"
+    if symbol.signature_breaks:
+        return "changed its parameters, so an old call does not fit"
+    if symbol.signature_changed:
+        return "changed its signature, but old calls still fit"
+    return "changed"
 
 
 def analyze(
@@ -553,12 +718,11 @@ def analyze(
         node = by_key_before.get(symbol.key)
         if node is None or _is_module_body_key(symbol.key):
             continue
-        risk = "high" if symbol.status == "removed" or symbol.signature_changed else "medium"
-        why = (
-            "was removed" if symbol.status == "removed"
-            else "changed its parameters or return type" if symbol.signature_changed
-            else "changed"
+        risk = (
+            "high" if symbol.status == "removed" or symbol.signature_breaks
+            else "low" if symbol.status == "moved" else "medium"
         )
+        why = _why(symbol)
         direct = views.before.get_callers(node.id)
         direct_ids = {c.id for c in direct}
         for caller in direct:
@@ -601,7 +765,8 @@ def analyze(
     _add_boundary_findings(
         views, symbols, by_key_before, diff_files, key_of, test_files, add, depth, edge_types
     )
-    _add_reference_findings(views, symbols, diff_files, seen, test_files, add)
+    _add_sibling_override_findings(views, symbols, by_key_before, key_of, add)
+    _add_reference_findings(views, symbols, by_key_before, diff_files, seen, test_files, add)
 
     findings.sort(key=lambda f: (-SEVERITY_RANK[f.severity], f.file, f.line, f.kind))
     stats = {
@@ -689,7 +854,7 @@ def _add_boundary_findings(
             if before and after else []
         )
         risk = (
-            "high" if symbol.status == "removed" or symbol.signature_changed or lost
+            "high" if symbol.status == "removed" or symbol.signature_breaks or lost
             or destructive or columns_lost else "medium"
         )
         why = (
@@ -697,8 +862,7 @@ def _add_boundary_findings(
             else "no longer serves it" if lost
             else f"lost the columns {', '.join(columns_lost)}" if columns_lost
             else "is dropped or renamed" if destructive
-            else "changed its parameters or return type" if symbol.signature_changed
-            else "changed"
+            else _why(symbol)
         )
         found: Dict[str, Tuple[UniversalNode, str, str]] = {}
         if before is not None:
@@ -736,9 +900,113 @@ def _add_boundary_findings(
             ))
 
 
+MAX_OTHER_DEFINITIONS = 2  # a removed name defined more often than this is too common for `high`
+MAX_STRONG_REFERENCE_FILES = 5  # a name on code lines of more source files is a common word
+
+
+def _ancestors(graph: Any, class_name: str) -> Set[str]:
+    """The names of all base classes of `class_name`, as the parser records them."""
+    found: Set[str] = set()
+    todo = [class_name]
+    while todo:
+        current = todo.pop()
+        for node in graph.find_nodes_by_name(current, exact=True):
+            if node.node_type != NodeType.CLASS:
+                continue
+            for base in node.metadata.get("bases", ()):
+                if base not in found and base != class_name:
+                    found.add(base)
+                    todo.append(base)
+    return found
+
+
+def distinct_removal(
+    graph: Any, node: Optional[UniversalNode], removed_ids: Set[str] = frozenset(),
+) -> bool:
+    """True when a text use of a removed name most likely means the removed symbol.
+
+    Not for a dunder, which every class has; not for a name with more than
+    `MAX_OTHER_DEFINITIONS` other definitions outside tests, whose text hits mostly belong
+    to those; and not for a method that a base class also defines, because the base
+    method still answers every call (a removed override). A definition that the same diff
+    removes (`removed_ids`) does not count. On the 90 replayed Stop-hook runs these cases
+    were all the new false alarms.
+    """
+    if node is None or (node.name.startswith("__") and node.name.endswith("__")):
+        return False
+    others = [
+        n for n in graph.find_nodes_by_name(node.name, exact=True)
+        if n.id != node.id and n.id not in removed_ids
+        and n.node_type in (NodeType.FUNCTION, NodeType.CLASS)
+        and not is_test_path(n.location.file_path)
+    ]
+    if len(others) > MAX_OTHER_DEFINITIONS:
+        return False
+    owner = node.metadata.get("parent_class")
+    if owner and others:
+        bases = _ancestors(graph, owner)
+        if any(n.metadata.get("parent_class") in bases for n in others):
+            return False
+    return True
+
+
+def _add_sibling_override_findings(
+    views: Views, symbols: List[ChangedSymbol], by_key_before: Dict[str, UniversalNode],
+    key_of: Callable[[Any, str, UniversalNode], str], add_to: Callable[[Finding], None],
+) -> None:
+    """Overrides that a change left behind: the diff changed a base method and removed
+    one override of it, but another override of the same base method is not changed.
+
+    On `django-4bbc27c8` every agent changed `BaseDatabaseOperations` and removed the MySQL
+    override, and the Oracle override was the missed site. A removed override with an
+    unchanged base (`django-2b582387`) is a clean-up, so it gives no finding.
+    """
+    root = str(views.root)
+    graph = views.before
+    changed_keys = {s.key for s in symbols}
+    modified = {s.key for s in symbols if s.status == "modified"}
+    for symbol in symbols:
+        node = by_key_before.get(symbol.key)
+        owner = node.metadata.get("parent_class") if node is not None else None
+        if symbol.status != "removed" or not owner or node.node_type != NodeType.FUNCTION:
+            continue
+        bases = _ancestors(graph, owner)
+        same_name = [
+            n for n in graph.find_nodes_by_name(node.name, exact=True)
+            if n.id != node.id and n.node_type == NodeType.FUNCTION
+            and n.metadata.get("parent_class")
+        ]
+        changed_base = [
+            n for n in same_name
+            if n.metadata["parent_class"] in bases and key_of(graph, "before", n) in modified
+        ]
+        if not changed_base:
+            continue
+        base_classes = {n.metadata["parent_class"] for n in changed_base}
+        for other in same_name:
+            other_class = other.metadata["parent_class"]
+            other_key = key_of(graph, "before", other)
+            rel = relative_path(other.location.file_path, root)
+            if (
+                other_class in bases or other_key in changed_keys or is_test_path(rel)
+                or not (_ancestors(graph, other_class) & base_classes)
+            ):
+                continue
+            base = changed_base[0]
+            add_to(Finding(
+                severity="high", kind="sibling_override", symbol=symbol.key, name=symbol.name,
+                caller=other_key, file=rel, line=other.location.start_line,
+                reason=(
+                    f"overrides `{base.metadata['parent_class']}.{node.name}`, which the diff "
+                    f"changed; the diff removed the same override in `{symbol.file}`, but "
+                    "not this one"
+                ),
+            ))
+
+
 def _add_reference_findings(
-    views: Views, symbols: List[ChangedSymbol], diff_files: Set[str],
-    seen: Set[Tuple[str, str, str]], test_files: Set[str],
+    views: Views, symbols: List[ChangedSymbol], by_key_before: Dict[str, UniversalNode],
+    diff_files: Set[str], seen: Set[Tuple[str, str, str]], test_files: Set[str],
     add_to: Callable[[Finding], None],
 ) -> None:
     """Whole-word uses of a removed or re-signed name in files that the diff did not touch.
@@ -746,17 +1014,26 @@ def _add_reference_findings(
     A name that several definitions share gets no call edge, and a string or a callback
     gives none either. Text search finds those uses. Only names that are long enough to
     mean something are searched, and only for the symbols that carry the most risk.
+
+    A removed name on a code line of a source file is `high` when the name is distinct
+    (`distinct_removal`) and on code lines of at most `MAX_STRONG_REFERENCE_FILES` source
+    files: that is the site that a change misses most (ADR-032). Otherwise, in a test
+    file, or only in a comment, it is `medium`.
     """
     from nexus_mcp.indexing.call_resolver import COMMON_METHOD_NAMES
 
     risky = [
         s for s in symbols
-        if (s.status == "removed" or s.signature_changed)
+        if (s.status == "removed" or s.signature_breaks)
         and len(s.name) >= MIN_REFERENCE_NAME and s.name not in COMMON_METHOD_NAMES
         and not _is_module_body_key(s.key)
     ][:MAX_REFERENCE_SYMBOLS]
     if not risky:
         return None
+    removed_ids = {
+        by_key_before[s.key].id for s in symbols
+        if s.status == "removed" and s.key in by_key_before
+    }
     try:
         from nexus_mcp.engines.live_grep import LiveGrepEngine
 
@@ -772,21 +1049,37 @@ def _add_reference_findings(
             continue
         if not found:
             continue
-        paths: Dict[str, str] = {}
+        paths: Dict[str, Tuple[str, bool]] = {}
         for bucket in ("files", "more_files", "test_files"):
             for path, hit in (found.get(bucket) or {}).items():
                 first = hit[0].split(":", 1)[0] if isinstance(hit, list) and hit else "1"
+                code_line = bucket == "files" and isinstance(hit, list) and any(
+                    not _is_comment(h.split(":", 1)[-1]) for h in hit
+                )
                 clean = path.replace("\\", "/")
-                paths[clean[2:] if clean.startswith("./") else clean] = first
-        for path, first in sorted(paths.items()):
+                paths[clean[2:] if clean.startswith("./") else clean] = (first, code_line)
+        source_files = sum(
+            1 for p, (_, code) in paths.items() if code and not is_test_path(p) and _supported(p)
+        )
+        strong = (
+            symbol.status == "removed" and source_files <= MAX_STRONG_REFERENCE_FILES
+            and distinct_removal(views.before, by_key_before.get(symbol.key), removed_ids)
+        )
+        for path, (first, code_line) in sorted(paths.items()):
             if is_test_path(path):
                 test_files.add(path)
             if path in diff_files or path == symbol.file:
                 continue
             if any(m[1] == symbol.key and m[2].startswith(path + "::") for m in seen):
                 continue  # a call edge already named a function of this file
+            if symbol.status != "removed":
+                severity = "low"
+            elif strong and code_line and not is_test_path(path) and _supported(path):
+                severity = "high"
+            else:
+                severity = "medium"
             add_to(Finding(
-                severity="medium" if symbol.status == "removed" else "low",
+                severity=severity,
                 kind="reference_untouched", symbol=symbol.key, name=symbol.name,
                 caller=path, file=path, line=int(first) if str(first).isdigit() else 1,
                 reason=f"names `{symbol.name}`, which "
@@ -820,6 +1113,11 @@ def run_check(
         base=base_sha, files=sorted(d.path for d in diffs), changed_symbols=symbols,
         findings=findings, affected_tests=tests, file_level_changes=file_level, stats=stats,
     )
+
+
+def _is_comment(text: str) -> bool:
+    """A line of a reference hit that is only a comment (`#`, `//`, `/*`, `*`)."""
+    return text.strip().startswith(("#", "//", "/*", "*"))
 
 
 def _supported(path: str) -> bool:
@@ -907,13 +1205,18 @@ def hook_reason(report: CheckReport) -> Optional[str]:
     Only a `high` finding speaks: a hook that talks on every turn costs tokens on every
     turn (ADR-027). The text is short on purpose: one line for each finding.
     """
-    high = [f for f in report.findings if f.severity == "high"]
+    high: List[str] = []
+    for f in report.findings:
+        if f.severity != "high":
+            continue
+        where = f"{f.file}:{f.line}" if f.line else f.file
+        line = f"- {f.name} -> {where}: {f.reason}"
+        if line not in high:  # two removed methods of one name give the same line
+            high.append(line)
     if not high:
         return None
     lines = ["nexus-mcp-ci check: your change leaves these callers or users without an update:"]
-    for f in high[:HOOK_MAX_FINDINGS]:
-        where = f"{f.file}:{f.line}" if f.line else f.file
-        lines.append(f"- {f.name} -> {where}: {f.reason}")
+    lines.extend(high[:HOOK_MAX_FINDINGS])
     if len(high) > HOOK_MAX_FINDINGS:
         lines.append(f"- and {len(high) - HOOK_MAX_FINDINGS} more (run `nexus-mcp-ci check .`)")
     if report.affected_tests:

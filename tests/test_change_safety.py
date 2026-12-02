@@ -149,12 +149,87 @@ def test_build_command_gives_both_conditions_the_same_edit_tools_and_no_bypass(t
     assert "--mcp-config" not in base and "--mcp-config" in nexus
 
 
+def test_build_command_stop_hook_goes_to_nexus_only_and_before_the_prompt(tmp_path):
+    task = _task("py-add-required-parameter")
+    nexus = run.build_command(task, "nexus", "sonnet", tmp_path, stop_hook=True)["argv"]
+    base = run.build_command(task, "baseline", "sonnet", tmp_path, stop_hook=True)["argv"]
+    plain = run.build_command(task, "nexus", "sonnet", tmp_path)["argv"]
+    assert "--settings" not in base and "--settings" not in plain
+    at = nexus.index("--settings")
+    assert at < nexus.index("--")
+    hook = json.loads(nexus[at + 1])["hooks"]["Stop"][0]["hooks"][0]
+    assert hook["type"] == "command" and hook["timeout"] == 60
+    assert hook["command"].endswith("nexus-mcp-ci check --hook 2>/dev/null || true")
+    assert nexus[-2] == "--" and nexus[-1] == plain[-1]
+
+
+def test_build_command_edit_hook_adds_a_pretooluse_hook_on_edits(tmp_path):
+    task = _task("py-add-required-parameter")
+    nexus = run.build_command(task, "nexus", "sonnet", tmp_path, edit_hook=True)["argv"]
+    base = run.build_command(task, "baseline", "sonnet", tmp_path, edit_hook=True)["argv"]
+    assert "--settings" not in base
+    hooks = json.loads(nexus[nexus.index("--settings") + 1])["hooks"]
+    assert "Stop" not in hooks
+    (entry,) = hooks["PreToolUse"]
+    assert entry["matcher"] == "Edit|MultiEdit"
+    assert entry["hooks"][0]["command"].endswith("nexus-mcp-ci context --hook 2>/dev/null || true")
+    both = run.build_command(task, "nexus", "sonnet", tmp_path, stop_hook=True, edit_hook=True)
+    assert set(json.loads(both["argv"][both["argv"].index("--settings") + 1])["hooks"]) == {
+        "Stop", "PreToolUse",
+    }
+
+
+def test_edit_hook_notes_reads_the_hook_state(tmp_path):
+    store = tmp_path / ".nexus"
+    store.mkdir()
+    (store / "context-hook-seen.json").write_text(json.dumps({
+        "session": "s", "files": ["a.py", "b.py"],
+        "notes": [{"file": "a.py", "chars": 300}, {"file": "b.py", "chars": 200}],
+    }))
+    assert run.edit_hook_notes(tmp_path, on=True) == {
+        "edit_hook_spoke": 2, "edit_hook_chars": 500, "edit_hook_files": ["a.py", "b.py"],
+    }
+    assert run.edit_hook_notes(tmp_path, on=False) == {}
+    assert run.edit_hook_notes(tmp_path / "none", on=True)["edit_hook_spoke"] == 0
+
+
+def test_edit_hook_marker_starts_the_context_note():
+    from nexus_mcp.evaluate import context_hook
+
+    ctx = context_hook.SymbolContext(label="f", callers={"a.py": ["g"]})
+    assert context_hook.render_note("lib.py", [ctx]).startswith(run.EDIT_HOOK_MARKER)
+
+
+def test_hook_marker_starts_the_block_text_of_the_stop_hook():
+    from nexus_mcp.evaluate import check
+
+    finding = check.Finding(
+        severity="high", kind="untouched_caller", symbol="pkg/core.py::function::old_total",
+        name="old_total", caller="pkg/report.py::function::show", file="pkg/report.py", line=3,
+        reason="calls a removed function",
+    )
+    report_ = check.CheckReport(
+        base="HEAD", files=[], changed_symbols=[], findings=[finding], affected_tests=[],
+        file_level_changes=[], stats={},
+    )
+    assert check.hook_reason(report_).startswith(run.HOOK_MARKER)
+
+
 def test_task_prompt_never_leaks_the_sites_or_the_acceptance_tests():
     for task in TASKS:
         prompt = run.task_prompt(task)
         for path in task["acceptance"]:
             assert path not in prompt
         assert "reference" not in prompt.lower().split()
+
+
+def test_task_prompt_names_the_only_bash_command_the_rule_allows():
+    for task in TASKS:
+        prompt = run.task_prompt(task)
+        head = run.bash_pattern(task["test_command"])[len("Bash("):-len(":*)")]
+        assert f"`{task['test_command']}`" in prompt
+        assert task["test_command"].startswith(head)
+        assert "heredoc" in prompt and "start with" in prompt
 
 
 def test_main_is_a_dry_run_without_go_and_starts_nothing(tmp_path, capsys, monkeypatch):
@@ -217,3 +292,51 @@ def test_report_load_reads_jsonl(tmp_path):
     path = Path(tmp_path / "r.jsonl")
     path.write_text('{"a": 1}\n\n{"a": 2}\n')
     assert report.load(path) == [{"a": 1}, {"a": 2}]
+
+
+def _assistant(*parts):
+    return {"type": "assistant", "message": {"content": list(parts)}}
+
+
+def _tool_use(tool_id, name, **args):
+    return {"type": "tool_use", "id": tool_id, "name": name, "input": args}
+
+
+def test_replay_edits_of_skips_failed_calls_and_stops_at_the_hook():
+    from benchmarks.change_safety import replay
+
+    events = [
+        {"type": "system", "cwd": "/tmp/work"},
+        _assistant(_tool_use("1", "Edit", file_path="/tmp/work/a.py", old_string="x",
+                             new_string="y")),
+        _assistant(_tool_use("2", "Edit", file_path="/tmp/work/a.py", old_string="nope",
+                             new_string="z")),
+        {"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "2", "is_error": True}]}},
+        _assistant(_tool_use("3", "Bash", command="sed -i '' s/a/b/ a.py")),
+        {"type": "user", "message": {"content": [
+            {"type": "text", "text": replay.HOOK_MARK + " these callers"}]}},
+        _assistant(_tool_use("4", "Write", file_path="/tmp/work/b.py", content="b")),
+    ]
+    cwd, calls, bash_writes = replay.edits_of(events, spoke=True)
+    assert cwd == "/tmp/work"
+    assert [c[0] for c in calls] == ["Edit"] and bash_writes == 1
+    _, quiet_calls, _ = replay.edits_of(events, spoke=False)
+    assert [c[0] for c in quiet_calls] == ["Edit", "Write"]
+
+
+def test_replay_apply_edits_moves_paths_and_counts_misses(tmp_path):
+    from benchmarks.change_safety import replay
+
+    (tmp_path / "a.py").write_text("one one\n")
+    calls = [
+        ("Edit", {"file_path": "/run/a.py", "old_string": "one", "new_string": "two"}),
+        ("MultiEdit", {"file_path": "/run/a.py", "edits": [
+            {"old_string": "one", "new_string": "three", "replace_all": True},
+            {"old_string": "missing", "new_string": "x"}]}),
+        ("Write", {"file_path": "/run/pkg/b.py", "content": "b\n"}),
+        ("Edit", {"file_path": "/run/gone.py", "old_string": "a", "new_string": "b"}),
+    ]
+    assert replay.apply_edits(tmp_path, "/run", calls) == 2
+    assert (tmp_path / "a.py").read_text() == "two three\n"
+    assert (tmp_path / "pkg/b.py").read_text() == "b\n"
