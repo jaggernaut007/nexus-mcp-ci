@@ -468,6 +468,7 @@ tasks:
     from `django.db.models`. `RowRange` and `ValueRange` take a new `exclusion` argument; the SQL then
     ends with "EXCLUDE CURRENT ROW", "EXCLUDE GROUP", "EXCLUDE TIES" or "EXCLUDE NO OTHERS", and the repr
     shows it too, for example `<RowRange: ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING EXCLUDE CURRENT ROW>`.
+    The repr of a member is `WindowFrameExclusion.<NAME>`, for example `WindowFrameExclusion.TIES`.
     A value that is not a `WindowFrameExclusion` raises `TypeError("RowRange.exclusion must be a WindowFrameExclusion
     instance.")` (with `ValueRange` for that class). Add a database feature flag `supports_frame_exclusion`:
     False by default, True for SQLite, PostgreSQL and Oracle. On a backend without it, a frame with an

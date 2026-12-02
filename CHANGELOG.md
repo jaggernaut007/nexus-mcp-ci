@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed: prompt gaps in 5 mined change-safety tasks (2026-12-01)
+
+- **Prompts.** `django-4bbc27c8`, `django-57c8c8b1`, `django-65a9f141`, `django-e4d012ca` and
+  `flask-c17f3793` now name the details that their hidden tests check. The owner reviewed each one.
+- **Runner text.** `task_prompt` says that Bash runs only commands that start with the test
+  command, and that a script, a heredoc or a pipe is refused. A test checks it against
+  `bash_pattern`.
+- **Live, both conditions, 3 reps:** 1 / 15 → 14 / 15 safe in each condition. Cost per safe
+  change $1.198 → $0.147 (Grep and Read) and $1.274 → $0.132 (Nexus-MCP); wall time per safe
+  change about 440 s → 64 s and 59 s. Kept (`docs/EVALS.md`). The other 25 tasks keep their old
+  records until a full rerun.
+
 ### Added: `nexus-mcp-ci context`, the edit-context note (ADR-032 step 2, 2026-11-29)
 
 - **`nexus-mcp-ci context FILE[:START-END]`** prints what depends on a part of a file: the

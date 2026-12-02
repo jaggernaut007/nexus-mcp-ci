@@ -776,3 +776,35 @@ build of `2e8178b`. The no-hook rows are the Nexus-MCP side of 2026-11-27 and 20
   part of this can be noise, but no task shows a gain that the note explains.
 - **Keep rule:** the safe count falls on both sets, and the cost per safe change rises on the
   hard set. The note is not kept; the plugin does not ship the hook.
+
+### Prompt gaps fixed in 5 mined tasks (2026-12-01): kept
+
+In 5 tasks, the hidden tests checked details that the prompt did not give, and the Bash rule
+refused the test commands that some agents wrote. The fix names those details in the prompts and
+says in `task_prompt` which Bash command the rule allows. Both conditions, 3 reps, Claude Sonnet.
+The "before" rows are the same tasks in the runs of 2026-11-27 and 2026-11-28. The "after" rows use
+the last prompt of each task. Records: `benchmarks/runs/change-safety-2026-12-01/`.
+
+| Condition | Safe, before | Safe, after | Cost per safe change | Wall per safe change |
+|---|---|---|---|---|
+| Grep and Read | 1 / 15 | 14 / 15 | $1.198 → $0.147 | ~440 s → 64 s |
+| Nexus-MCP | 1 / 15 | 14 / 15 | $1.274 → $0.132 | ~440 s → 59 s |
+
+| Task | Safe, before | Safe, after |
+|---|---|---|
+| `django-57c8c8b1` | 0 / 6 | 6 / 6 |
+| `django-e4d012ca` | 1 / 6 | 6 / 6 |
+| `django-4bbc27c8` | 1 / 6 | 6 / 6 |
+| `flask-c17f3793` | 0 / 6 | 6 / 6 |
+| `django-65a9f141` | 0 / 6 | 4 / 6 |
+
+- **No run had every test call refused** (0 / 30 in the first rerun).
+- **Softer prompts failed.** With the WHERE-clause rule removed, `django-4bbc27c8` was 0 / 6
+  (`WHERE (...) = True` for a `Q` filter). With the `_session` instruction written as a
+  description, `flask-c17f3793` was 0 / 6. With `_session` explicit, it was still 0 / 6: the real
+  commit also removes the marks in the session class, so `permanent` in `save_session` marked the
+  session. The last sentence of the prompt gives this, and the task is 6 / 6.
+- **`django-65a9f141` rep 2** raised `ImportError` in both conditions where the hidden test
+  expects `TypeError`. This is an agent error; the prompt stays.
+- **Caveat.** The other 25 tasks still have records from the old runner text. A full rerun
+  gives the next clean comparison of the two conditions. Spend: $5.71.

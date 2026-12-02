@@ -223,6 +223,15 @@ def test_task_prompt_never_leaks_the_sites_or_the_acceptance_tests():
         assert "reference" not in prompt.lower().split()
 
 
+def test_task_prompt_names_the_only_bash_command_the_rule_allows():
+    for task in TASKS:
+        prompt = run.task_prompt(task)
+        head = run.bash_pattern(task["test_command"])[len("Bash("):-len(":*)")]
+        assert f"`{task['test_command']}`" in prompt
+        assert task["test_command"].startswith(head)
+        assert "heredoc" in prompt and "start with" in prompt
+
+
 def test_main_is_a_dry_run_without_go_and_starts_nothing(tmp_path, capsys, monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("a dry run started a process")

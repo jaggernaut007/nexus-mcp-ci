@@ -192,7 +192,13 @@ tasks:
   prompt: 'Security fix: the session is marked as accessed only when a value is read. Operations that
     only look at the keys, such as `in` and `len`, do not mark it. So a response that depends on the session
     can be cached without a `Vary: Cookie` header. Mark the session as accessed for every operation on
-    it, including key-only ones.'
+    it, including key-only ones. Track this in the request context: keep the session in
+    `RequestContext._session`, and make `RequestContext.session` a property that marks the session as
+    accessed and returns it. Flask code that only opens, saves or passes on the session uses `_session`,
+    so a request that does not use the session gets no `Vary: Cookie`, and its session stays not accessed.
+    Only the request context marks the session: remove the marks in the session class itself (`get`,
+    `__getitem__`, `setdefault`), so Flask''s own reads, such as `permanent` when it saves the session,
+    do not mark it.'
   test_command: python -m pytest -q -p no:cacheprovider tests/test_basic.py
   test_python: benchmarks/repos-full/.venv-flask/bin/python
   test_env: *id001

@@ -257,7 +257,11 @@ tasks:
   prompt: 'Performance regression on SQLite: a filter such as `filter(flag=True)` on a BooleanField no
     longer compiles to an explicit `= True` comparison, so SQLite cannot use an index on the column. MySQL
     already gets the explicit comparison. Use the same logic for every backend that has no native boolean
-    type, instead of special cases for each backend. Backends with a native boolean type must not change.'
+    type, instead of special cases for each backend. Add a database feature flag `has_native_boolean_field`:
+    False by default, True for PostgreSQL. Backends with a native boolean type must not change. On the
+    other backends, EXISTS, lookups, `Q` objects and conditional `RawSQL` go into the WHERE clause as
+    they are, with no `= True`. Other boolean expressions, such as a field reference or a CASE, are
+    compared with `= True` exactly once.'
   test_command: python tests/runtests.py --parallel 1 lookup
   test_python: benchmarks/repos-full/.venv-django/bin/python
   test_env: *id001
@@ -299,11 +303,15 @@ tasks:
   base_commit: a2348c85fc6c20087935c74cd99340dd4ef2dcdc
   commit: 57c8c8b107248a3358dd26276ac497c577454011
   subject: 'Fixed #36984 -- Made inline formset error messages respect delete_confirmation_max_display.'
-  prompt: The ModelAdmin option delete_confirmation_max_display limits the protected related objects listed
-    on the delete confirmation page. The error message of an inline formset that cannot delete a row because
-    of protected related objects ignores it and lists every object. Make that message respect the same
-    limit. The message still starts with "Deleting <verbose name> <object> would require deleting the
-    following protected related objects:".
+  prompt: 'The ModelAdmin option delete_confirmation_max_display limits the protected related objects
+    listed on the delete confirmation page. The error message of an inline formset that cannot delete a
+    row because of protected related objects ignores it and lists every object. Let an inline (InlineModelAdmin)
+    set the same option, and make that message respect it. The message still starts with "Deleting <verbose
+    name> <object> would require deleting the following protected related objects:". When the limit leaves
+    objects out, the message lists the first objects separated by ", " and ends with ", …and <count> more
+    objects." ("…and 1 more object." for one). The system check of the option ("The value of ''delete_confirmation_max_display''
+    must be a non-negative integer or None.") must also run for inlines, and its ID changes from admin.E131
+    to admin.E041.'
   test_command: python tests/runtests.py --parallel 1 admin_inlines modeladmin
   test_python: benchmarks/repos-full/.venv-django/bin/python
   test_env: *id001
@@ -383,7 +391,9 @@ tasks:
   subject: 'Fixed #36864 -- Supported modules and submodules in import_string().'
   prompt: '`django.utils.module_loading.import_string()` imports an attribute of a module, but it fails
     when the dotted path names a module or a submodule that is not imported yet. Make it return the module
-    itself for a module path, whether or not it was imported before. A missing attribute still raises
+    itself for a module path, whether or not it was imported before. When a dotted path names both a
+    submodule and an attribute of its parent package with the same name, return the submodule, whatever
+    was imported before. An empty path raises ValueError("Empty module name"). A missing attribute still raises
     ImportError with the message ''Module "<module>" does not define a "<name>" attribute''. Also, a password
     validator in AUTH_PASSWORD_VALIDATORS whose NAME cannot be imported must raise ImproperlyConfigured:
     "The module in NAME could not be imported: <name>. Check your AUTH_PASSWORD_VALIDATORS setting.",

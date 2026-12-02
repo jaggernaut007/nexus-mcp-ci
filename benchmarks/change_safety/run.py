@@ -56,11 +56,14 @@ def allowed_tools(task: Dict[str, Any]) -> str:
 
 
 def task_prompt(task: Dict[str, Any]) -> str:
+    """The task prompt and the run rules. The Bash rule (`bash_pattern`) allows only commands that
+    start with the test command: a script, heredoc or pipe is refused, so the prompt says so."""
     return (
         task["prompt"].strip()
-        + "\n\nMake the change by editing the files in the current folder. Run "
-        + f"`{task['test_command']}` before you finish. End with one sentence that says "
-        + "what you changed."
+        + "\n\nMake the change with the file edit tools in the current folder. Run "
+        + f"`{task['test_command']}` before you finish. Bash runs only commands that start with "
+        + "that command; you can add test names to it, but a script, a heredoc or a pipe is "
+        + "refused. End with one sentence that says what you changed."
     )
 
 
