@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pages deploy.** The site workflow builds and deploys in two jobs, and retries the deploy
+  once after 30 s. In one job, `deploy-pages` asked for the artifact 0.4 s after the upload
+  and GitHub did not list it yet ("No artifacts named github-pages", 2026-11-30).
+
 ## [3.0.0] - 2026-11-28
 
 ### Change-safety results on hard tasks (2026-11-28, Claude Sonnet, 12 Django tasks × 3 reps)
