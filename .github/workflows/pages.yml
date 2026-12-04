@@ -22,11 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Build and deploy are two jobs, as in GitHub's Pages starter workflow. In one
+  # job, deploy-pages asked for the artifact 0.4 s after the upload finished and
+  # GitHub did not list it yet ("No artifacts named github-pages", run
+  # 46469403220). The job boundary gives the artifact time to appear, and a
+  # failed deploy can be re-run alone.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -94,5 +96,22 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # One retry after a pause, for the case where GitHub still does not list
+      # the artifact, or its Pages API has a short outage.
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
